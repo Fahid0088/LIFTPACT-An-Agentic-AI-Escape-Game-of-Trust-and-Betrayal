@@ -1,3 +1,16 @@
+# ---------------------------------------------------------------- IMPLEMENTATION ONLY (allowlist)
+# The repository holds the game, its tests, the experiment/analysis code and experiment outputs. Everything else at
+# the top level (notes, master prompts, literature review, status docs, papers, drafts) stays on the local machine.
+# To publish a new top-level folder, add a "!/<folder>/" line here on purpose.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LiftPact/
+!/analysis/
+!/results/
+!/backend/
+
 # ---------------------------------------------------------------- Unity (generated, never commit)
 /LiftPact/[Ll]ibrary/
 /LiftPact/[Tt]emp/

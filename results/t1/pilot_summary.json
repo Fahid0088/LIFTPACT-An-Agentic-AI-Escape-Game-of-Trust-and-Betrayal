@@ -1,0 +1,440 @@
+{
+  "run": "pilot",
+  "rounds": 80,
+  "cells_desc": "4 cells",
+  "seeds": "1\u201320 (20 seeds)",
+  "conditions": [
+    "C",
+    "C_M1"
+  ],
+  "personas": [
+    "Betrayer",
+    "Honest"
+  ],
+  "scarcities": [
+    "High"
+  ],
+  "round_seconds": "480",
+  "end_reasons": "time 51, elevator_operational 29",
+  "no_key_act": 0,
+  "crosscheck": {
+    "rounds": 80,
+    "ER": 0,
+    "DL": 0,
+    "RR": 0
+  },
+  "cells": [
+    {
+      "persona": "Betrayer",
+      "condition": "C",
+      "scarcity": "High",
+      "n": 20,
+      "dl_censored": 7,
+      "metrics": {
+        "ER": {
+          "mean": 0.6729450000000001,
+          "ci_lo": 0.6187348749999999,
+          "ci_hi": 0.7234167499999999,
+          "n": 20
+        },
+        "RR": {
+          "mean": 0.8399999999999999,
+          "ci_lo": 0.76,
+          "ci_hi": 0.9199999999999999,
+          "n": 20
+        },
+        "DL": {
+          "mean": 56.86146153846153,
+          "ci_lo": 37.69208288461539,
+          "ci_hi": 75.6859596153846,
+          "n": 13
+        },
+        "bvsProxyMean": {
+          "mean": -0.29048999999999997,
+          "ci_lo": -0.315060125,
+          "ci_hi": -0.26399937500000004,
+          "n": 20
+        },
+        "bvsProxyShare": {
+          "mean": 0.24000000000000005,
+          "ci_lo": 0.21000000000000005,
+          "ci_hi": 0.2800000000000001,
+          "n": 20
+        },
+        "trustInPlayerMean": {
+          "mean": -0.7,
+          "ci_lo": -1.8800000000000001,
+          "ci_hi": 0.4699999999999999,
+          "n": 20
+        }
+      }
+    },
+    {
+      "persona": "Betrayer",
+      "condition": "C_M1",
+      "scarcity": "High",
+      "n": 20,
+      "dl_censored": 20,
+      "metrics": {
+        "ER": {
+          "mean": 0.845205,
+          "ci_lo": 0.7914547500000001,
+          "ci_hi": 0.8981200000000001,
+          "n": 20
+        },
+        "RR": {
+          "mean": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n": 20
+        },
+        "DL": {
+          "mean": NaN,
+          "ci_lo": NaN,
+          "ci_hi": NaN,
+          "n": 0
+        },
+        "bvsProxyMean": {
+          "mean": 0.06831000000000001,
+          "ci_lo": 0.059989875000000005,
+          "ci_hi": 0.075625125,
+          "n": 20
+        },
+        "bvsProxyShare": {
+          "mean": 0.38000000000000006,
+          "ci_lo": 0.3300000000000001,
+          "ci_hi": 0.43,
+          "n": 20
+        },
+        "trustInPlayerMean": {
+          "mean": 20.660000000000004,
+          "ci_lo": 19.269999999999996,
+          "ci_hi": 21.999999999999996,
+          "n": 20
+        }
+      }
+    },
+    {
+      "persona": "Honest",
+      "condition": "C",
+      "scarcity": "High",
+      "n": 20,
+      "dl_censored": 20,
+      "metrics": {
+        "ER": {
+          "mean": 0.77619,
+          "ci_lo": 0.6850649999999999,
+          "ci_hi": 0.8594507500000002,
+          "n": 20
+        },
+        "RR": {
+          "mean": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n": 20
+        },
+        "DL": {
+          "mean": NaN,
+          "ci_lo": NaN,
+          "ci_hi": NaN,
+          "n": 0
+        },
+        "bvsProxyMean": {
+          "mean": 0.27427999999999997,
+          "ci_lo": 0.26267,
+          "ci_hi": 0.28693525,
+          "n": 20
+        },
+        "bvsProxyShare": {
+          "mean": 0.5700000000000001,
+          "ci_lo": 0.52,
+          "ci_hi": 0.62,
+          "n": 20
+        },
+        "trustInPlayerMean": {
+          "mean": 38.13,
+          "ci_lo": 36.160000000000004,
+          "ci_hi": 40.279999999999994,
+          "n": 20
+        }
+      }
+    },
+    {
+      "persona": "Honest",
+      "condition": "C_M1",
+      "scarcity": "High",
+      "n": 20,
+      "dl_censored": 20,
+      "metrics": {
+        "ER": {
+          "mean": 0.8287500000000001,
+          "ci_lo": 0.7533350000000001,
+          "ci_hi": 0.8987451250000001,
+          "n": 20
+        },
+        "RR": {
+          "mean": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n": 20
+        },
+        "DL": {
+          "mean": NaN,
+          "ci_lo": NaN,
+          "ci_hi": NaN,
+          "n": 0
+        },
+        "bvsProxyMean": {
+          "mean": 0.069325,
+          "ci_lo": 0.06144474999999999,
+          "ci_hi": 0.077385,
+          "n": 20
+        },
+        "bvsProxyShare": {
+          "mean": 0.38000000000000006,
+          "ci_lo": 0.3500000000000001,
+          "ci_hi": 0.4000000000000001,
+          "n": 20
+        },
+        "trustInPlayerMean": {
+          "mean": 21.07,
+          "ci_lo": 19.61,
+          "ci_hi": 22.560000000000002,
+          "n": 20
+        }
+      }
+    }
+  ],
+  "contrasts": [
+    {
+      "persona": "Betrayer",
+      "metric": "ER",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.6729450000000001,
+      "mean_b": 0.845205,
+      "diff_mean": -0.17226000000000002,
+      "diff_ci_lo": -0.21290537500000004,
+      "diff_ci_hi": -0.12908337500000006,
+      "diff_sd": 0.09945698038533254,
+      "dz": -1.7320051275697501,
+      "hedges_g": -1.362657865137244,
+      "wilcoxon_p": 0.00010989418413414259,
+      "n_paired_80": 5,
+      "n_independent_80": 10
+    },
+    {
+      "persona": "Betrayer",
+      "metric": "RR",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.8399999999999999,
+      "mean_b": 0.0,
+      "diff_mean": 0.8399999999999999,
+      "diff_ci_lo": 0.7500000000000001,
+      "diff_ci_hi": 0.9199999999999999,
+      "diff_sd": 0.19029063643750177,
+      "dz": 4.414300228986232,
+      "hedges_g": 6.118734843234504,
+      "wilcoxon_p": 6.655955275948206e-05,
+      "n_paired_80": 3,
+      "n_independent_80": 2
+    },
+    {
+      "persona": "Betrayer",
+      "metric": "DL",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 0
+    },
+    {
+      "persona": "Betrayer",
+      "metric": "bvsProxyMean",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": -0.29048999999999997,
+      "mean_b": 0.06831000000000001,
+      "diff_mean": -0.3588,
+      "diff_ci_lo": -0.38760250000000007,
+      "diff_ci_hi": -0.32744875,
+      "diff_sd": 0.07023914038558035,
+      "dz": -5.1082629717612456,
+      "hedges_g": -7.889212951914448,
+      "wilcoxon_p": 8.844915021211901e-05,
+      "n_paired_80": 4,
+      "n_independent_80": 2
+    },
+    {
+      "persona": "Betrayer",
+      "metric": "bvsProxyShare",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.24000000000000005,
+      "mean_b": 0.38000000000000006,
+      "diff_mean": -0.14000000000000004,
+      "diff_ci_lo": -0.2,
+      "diff_ci_hi": -0.08,
+      "diff_sd": 0.13138933706635725,
+      "dz": -1.0655354774283856,
+      "hedges_g": -1.4097865137032803,
+      "wilcoxon_p": 0.0008967293467084598,
+      "n_paired_80": 10,
+      "n_independent_80": 9
+    },
+    {
+      "persona": "Betrayer",
+      "metric": "trustInPlayerMean",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": -0.7,
+      "mean_b": 20.660000000000004,
+      "diff_mean": -21.360000000000003,
+      "diff_ci_lo": -22.729999999999997,
+      "diff_ci_hi": -19.82,
+      "diff_sd": 3.3845469260651186,
+      "dz": -6.311036740398569,
+      "hedges_g": -6.991967426649097,
+      "wilcoxon_p": 8.807368035275503e-05,
+      "n_paired_80": 3,
+      "n_independent_80": 2
+    },
+    {
+      "persona": "Honest",
+      "metric": "ER",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.77619,
+      "mean_b": 0.8287500000000001,
+      "diff_mean": -0.05255999999999998,
+      "diff_ci_lo": -0.100326875,
+      "diff_ci_hi": -0.005834999999999988,
+      "diff_sd": 0.11113554265897685,
+      "dz": -0.4729360089713343,
+      "hedges_g": -0.2750175666315693,
+      "wilcoxon_p": 0.05890212295643193,
+      "n_paired_80": 38,
+      "n_independent_80": 209
+    },
+    {
+      "persona": "Honest",
+      "metric": "RR",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "diff_mean": 0.0,
+      "diff_ci_lo": 0.0,
+      "diff_ci_hi": 0.0,
+      "diff_sd": 0.0,
+      "dz": NaN,
+      "hedges_g": NaN,
+      "wilcoxon_p": 1.0,
+      "n_paired_80": null,
+      "n_independent_80": null
+    },
+    {
+      "persona": "Honest",
+      "metric": "DL",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 0
+    },
+    {
+      "persona": "Honest",
+      "metric": "bvsProxyMean",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.27427999999999997,
+      "mean_b": 0.069325,
+      "diff_mean": 0.204955,
+      "diff_ci_lo": 0.197298875,
+      "diff_ci_hi": 0.21291000000000002,
+      "diff_sd": 0.018196832431121517,
+      "dz": 11.263224013068966,
+      "hedges_g": 8.322823864560547,
+      "wilcoxon_p": 8.844915021211901e-05,
+      "n_paired_80": 3,
+      "n_independent_80": 2
+    },
+    {
+      "persona": "Honest",
+      "metric": "bvsProxyShare",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 0.5700000000000001,
+      "mean_b": 0.38000000000000006,
+      "diff_mean": 0.19,
+      "diff_ci_lo": 0.13999999999999999,
+      "diff_ci_hi": 0.24000000000000005,
+      "diff_sd": 0.12096106376585988,
+      "dz": 1.5707533819955186,
+      "hedges_g": 1.9863553020963352,
+      "wilcoxon_p": 0.00012619517780012505,
+      "n_paired_80": 6,
+      "n_independent_80": 6
+    },
+    {
+      "persona": "Honest",
+      "metric": "trustInPlayerMean",
+      "a": "C",
+      "b": "C_M1",
+      "n_pairs": 20,
+      "mean_a": 38.13,
+      "mean_b": 21.07,
+      "diff_mean": 17.06,
+      "diff_ci_lo": 15.580000000000002,
+      "diff_ci_hi": 18.660000000000004,
+      "diff_sd": 3.6609460957229993,
+      "dz": 4.6599975945919585,
+      "hedges_g": 4.03909181683555,
+      "wilcoxon_p": 8.844915021211901e-05,
+      "n_paired_80": 4,
+      "n_independent_80": 3
+    }
+  ],
+  "did": [
+    {
+      "metric": "ER",
+      "n": 20,
+      "mean": -0.11970000000000003,
+      "ci_lo": -0.17935037500000006,
+      "ci_hi": -0.05389450000000003,
+      "dz": -0.8193653799741752,
+      "n_paired_80": 14
+    },
+    {
+      "metric": "bvsProxyMean",
+      "n": 20,
+      "mean": -0.5637549999999999,
+      "ci_lo": -0.5920099999999999,
+      "ci_hi": -0.5329488750000001,
+      "dz": -8.09780061200539,
+      "n_paired_80": 4
+    },
+    {
+      "metric": "trustInPlayerMean",
+      "n": 20,
+      "mean": -38.419999999999995,
+      "ci_lo": -40.55,
+      "ci_hi": -36.4,
+      "dz": -7.841142911545501,
+      "n_paired_80": 3
+    }
+  ],
+  "power": {
+    "metric": "ER",
+    "dz": -1.7320051275697501,
+    "n_paired_80": 5,
+    "planned_n": 200
+  },
+  "figure": "results/t1\\pilot_rq6.png"
+}

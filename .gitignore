@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------- Unity (generated, never commit)
+/LiftPact/[Ll]ibrary/
+/LiftPact/[Tt]emp/
+/LiftPact/[Oo]bj/
+/LiftPact/[Bb]uild/
+/LiftPact/[Bb]uilds/
+/LiftPact/[Ll]ogs/
+/LiftPact/[Uu]ser[Ss]ettings/
+/LiftPact/[Mm]emoryCaptures/
+/LiftPact/[Rr]ecordings/
+/LiftPact/Assets/Plugins/Editor/JetBrains*
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+
+# ---------------------------------------------------------------- third-party downloads (raw, re-downloadable)
+# Only the parts actually used are imported into Assets/ThirdParty/ (with LICENSES.md) in Phase 9.
+/LiftPact/ThirdPartyDownloads/
+# Raw Mixamo files may never be committed or redistributed.
+*mixamo*.fbx
+*Mixamo*.fbx
+
+# ---------------------------------------------------------------- research data
+# Per-round JSONL logs and memory exports are large (≈ 2.9 MB per round). Keep CSVs, reports and figures;
+# archive the logs with the Zenodo release (Phase 12) instead.
+/results/**/logs/
+/results/**/*_runner.log
+
+# ---------------------------------------------------------------- course material
+# Published papers (third-party copyright): keep them locally, cite them, don't redistribute.
+/Papers/
+
+# ---------------------------------------------------------------- secrets and local env (backend, Phase 6)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------- OS
+.DS_Store
+Thumbs.db
+desktop.ini

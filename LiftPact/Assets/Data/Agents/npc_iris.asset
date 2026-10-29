@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd423ebf8a76baf4ead522979764127a, type: 3}
+  m_Name: npc_iris
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.AgentProfile
+  agentId: npc_iris
+  displayName: Dr. Iris Chen
+  shortBio: Forensic accountant in town for a conference. Notices everything.
+  archetype: 1
+  personalityTraits:
+  - methodical
+  - skeptical
+  - precise
+  conversationStyle: Precise and measured. Asks for proof. Often says 'Show me.'
+  signatureColor: {r: 0.35, g: 0.7, b: 1, a: 1}
+  riskTolerance: 0.3
+  loyalty: 0.5
+  truthfulness: 0.95
+  rationalityLambda: 4
+  voteThreshold: 0.2
+  saboteurEligible: 0
+  bondedCharacterId: 
+  initialRelationships:
+  - characterId: npc_tomas
+    trustBias: 20
+  - characterId: npc_vivian
+    trustBias: -10
+  privateObjectivePool:
+  - {fileID: 11400000, guid: 64f03ac5f70a2784486ae03d02030022, type: 2}
+  - {fileID: 11400000, guid: 28e06628781514a468e7560288a031d4, type: 2}
+  roomPreferences:
+  - roomId: Security
+    weight: 3
+  - roomId: Lobby
+    weight: 2
+  - roomId: Lounge
+    weight: 1
+  dwellSeconds: {x: 4, y: 10}
+  barks:
+  - Claims are cheap. Evidence isn't.
+  - Something here doesn't add up.
+  - Show me.

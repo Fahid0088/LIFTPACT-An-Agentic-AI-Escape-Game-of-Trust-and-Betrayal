@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ed28fb7471d3e4491e46eb4d6b7069, type: 3}
+  m_Name: GameTheoryConfig
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.Decision.GameTheoryConfig
+  wGoal: 1
+  wEscape: 0.8
+  wRelationship: 0.5
+  wRisk: 0.6
+  wHonest: 0.8
+  wPromise: 1
+  wSabotage: 1.2
+  wCost: 1
+  escapeOperate: 0.5
+  escapeFetch: 0.35
+  escapeAsk: 0.35
+  escapeSearch: 0.15
+  travelCostPerStep: 0.03
+  wanderBaseline: 0.12
+  waitBaseline: 0.05
+  lieBaseCatchProbability: 0.2
+  itemBaseValue: 0.2
+  itemRepairValue: 0.4
+  itemObjectiveValue: 1.5
+  itemSabotageValue: 1
+  groupBenefit: 0.3
+  goodwill: 0.3
+  supportVoteValue: 0.6
+  verifiablePromiseBonus: 0.2
+  dealMinGain: 0.02
+  lendSeconds: 120
+  tickInterval: 0.5
+  minDecisionInterval: 1
+  idleDecisionInterval: 20
+  memoryTriggerImportance: 0.6
+  moveTimeout: 25
+  workSeconds: 35
+  wanderSeconds: 18
+  maxCandidates: 6
+  keepDecisionRecords: 30
+  interactionCooldown: 20
+  shareCooldown: 10
+  speakCooldown: 6
+  loopFailures: 3
+  loopWindow: 30

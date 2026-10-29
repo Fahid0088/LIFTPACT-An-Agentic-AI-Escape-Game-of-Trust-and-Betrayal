@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cc5b2c3f97a8944a02b664a98158a6, type: 3}
+  m_Name: TrustConfig
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.Beliefs.TrustConfig
+  priorPositive: 1
+  priorNegative: 0.5
+  biasToEvidence: 0.05
+  promiseFulfilled: 3
+  promiseBroken: 5
+  helpedMyObjective: 2
+  gaveMeItem: 2
+  gaveBondedFactor: 0.5
+  completedRepair: 1
+  caughtLying: 4
+  verifiedEvidenceShared: 1.5
+  accusedMeFalsely: 2
+  witnessedBetrayalOfOther: 1.5
+  lieSuspicionWeight: 3
+  hearsayFactor: 0.5
+  priorSuspicion: 0.15
+  likelihoodRatios:
+  - kind: 0
+    ratio: 2
+  - kind: 1
+    ratio: 0.4
+  - kind: 2
+    ratio: 0.5
+  - kind: 3
+    ratio: 1.8
+  - kind: 4
+    ratio: 3
+  - kind: 5
+    ratio: 2
+  - kind: 6
+    ratio: 1.8
+  - kind: 7
+    ratio: 3
+  - kind: 8
+    ratio: 3
+  claimBaseRate: 0.3
+  adoptionThreshold: 0.6
+  eyewitnessBelief: 0.95
+  verifiedEvidenceBelief: 0.9
+  overhearReliability: 0.6
+  contradictionExpectation: 0.2
+  contradictionMaxUncertainty: 0.3
+  gossipMinTrust: 0.55
+  gossipMinExpectation: 0.45
+  gossipMinSalience: 0.3
+  gossipPairCooldown: 30
+  gossipCheckInterval: 1

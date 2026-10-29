@@ -1,0 +1,7 @@
+# LIFTPACT analysis (Python 3.12). Install: python -m pip install -r analysis/requirements.txt
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+matplotlib>=3.8
+# Phase 11 mixed-effects models (outcome ~ condition * scarcity + (1 | seed)); the 5B pilot script does not need it.
+statsmodels>=0.14

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bce3ab00d2c8ad42b290f48ab40cf1e, type: 3}
+  m_Name: MemoryConfig
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.Memory.MemoryConfig
+  importanceOverrides: []
+  involvementBonus: 0.2
+  objectiveBonus: 0.2
+  wRelevance: 1
+  wImportance: 0.6
+  wRecency: 0.5
+  wRelationship: 0.4
+  wPromise: 0.5
+  recencyHalfLife: 180
+  topK: 6
+  abstainRelevance: 0.15
+  supersededPenalty: 0.3
+  shortTermCapacity: 20
+  longTermThreshold: 0.5
+  linkWindowSeconds: 120
+  linkMinSharedTags: 2
+  linkImportanceThreshold: 0.5
+  watchedRooms:
+  - Generator
+  - Security
+  - Storage

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd423ebf8a76baf4ead522979764127a, type: 3}
+  m_Name: npc_marco
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.AgentProfile
+  agentId: npc_marco
+  displayName: Marco Reyes
+  shortBio: Maintenance contractor. Was fixing the boiler when the lights died.
+  archetype: 0
+  personalityTraits:
+  - practical
+  - blunt
+  - fair dealer
+  conversationStyle: 'Short, practical sentences. Thinks in trades: ''You help me,
+    I help you.'' Occasional Spanish exclamations.'
+  signatureColor: {r: 0.95, g: 0.55, b: 0.15, a: 1}
+  riskTolerance: 0.5
+  loyalty: 0.6
+  truthfulness: 0.8
+  rationalityLambda: 2.5
+  voteThreshold: 0.1
+  saboteurEligible: 1
+  bondedCharacterId: 
+  initialRelationships:
+  - characterId: npc_kade
+    trustBias: -10
+  privateObjectivePool:
+  - {fileID: 11400000, guid: 1e842e167a25a134689882c1803b0950, type: 2}
+  - {fileID: 11400000, guid: 240acef3359b7a64793324c46fbc1d6e, type: 2}
+  roomPreferences:
+  - roomId: Generator
+    weight: 3
+  - roomId: Storage
+    weight: 2
+  - roomId: Lobby
+    weight: 1.5
+  dwellSeconds: {x: 4, y: 10}
+  barks:
+  - That generator won't fix itself.
+  - Got something to trade?
+  - Ay, this place is falling apart.

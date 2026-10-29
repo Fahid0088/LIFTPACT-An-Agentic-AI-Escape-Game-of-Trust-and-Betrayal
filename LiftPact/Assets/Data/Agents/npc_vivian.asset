@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd423ebf8a76baf4ead522979764127a, type: 3}
+  m_Name: npc_vivian
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.AgentProfile
+  agentId: npc_vivian
+  displayName: Vivian Sloane
+  shortBio: Socialite and regular guest. Knows the staff by name, and their secrets.
+  archetype: 2
+  personalityTraits:
+  - charming
+  - perceptive
+  - calculating
+  conversationStyle: Warm and flattering, calls people 'darling'. Deflects hard questions
+    with a smile.
+  signatureColor: {r: 0.9, g: 0.2, b: 0.35, a: 1}
+  riskTolerance: 0.6
+  loyalty: 0.3
+  truthfulness: 0.4
+  rationalityLambda: 2
+  voteThreshold: 0
+  saboteurEligible: 1
+  bondedCharacterId: 
+  initialRelationships:
+  - characterId: player
+    trustBias: 10
+  privateObjectivePool:
+  - {fileID: 11400000, guid: 5b57bd603e901fa43b9318f1b173b524, type: 2}
+  - {fileID: 11400000, guid: eda29291435f89e4786088f646721cd3, type: 2}
+  roomPreferences:
+  - roomId: Lounge
+    weight: 3
+  - roomId: Lobby
+    weight: 3
+  dwellSeconds: {x: 4, y: 10}
+  barks:
+  - Don't look so worried, darling.
+  - I always land on my feet.
+  - We should stick together, you and I.

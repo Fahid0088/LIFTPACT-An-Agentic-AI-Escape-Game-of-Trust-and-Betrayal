@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bbc3ec5861f78b40b4d1b8c13fe131e, type: 3}
+  m_Name: obj_vivian_keycard
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.ObjectiveDefinition
+  objectiveId: obj_vivian_keycard
+  description: Whoever holds the security keycard controls this floor. Make sure
+    it's me.
+  predicate: 3
+  characterId: 
+  itemId: security_keycard
+  taskId: 
+  requireSelf: 0
+  delaySeconds: 480

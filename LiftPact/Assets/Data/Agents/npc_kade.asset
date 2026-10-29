@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd423ebf8a76baf4ead522979764127a, type: 3}
+  m_Name: npc_kade
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Agents.AgentProfile
+  agentId: npc_kade
+  displayName: Kade Mercer
+  shortBio: Courier who was 'just delivering a package' to the top floor.
+  archetype: 4
+  personalityTraits:
+  - restless
+  - adaptable
+  - self-serving
+  conversationStyle: 'Fast-talking and sarcastic. Switches sides openly: ''Nothing
+    personal.'''
+  signatureColor: {r: 0.7, g: 0.5, b: 0.95, a: 1}
+  riskTolerance: 0.8
+  loyalty: 0.2
+  truthfulness: 0.6
+  rationalityLambda: 1.2
+  voteThreshold: 0.05
+  saboteurEligible: 1
+  bondedCharacterId: 
+  initialRelationships:
+  - characterId: npc_marco
+    trustBias: -25
+  privateObjectivePool:
+  - {fileID: 11400000, guid: dd22b40bcf769ff4598044e73858b708, type: 2}
+  - {fileID: 11400000, guid: fab63a16748319a4b96ab303bf28f6f6, type: 2}
+  roomPreferences:
+  - roomId: Lobby
+    weight: 2
+  - roomId: Storage
+    weight: 2
+  - roomId: Lounge
+    weight: 1.5
+  - roomId: Generator
+    weight: 1
+  dwellSeconds: {x: 4, y: 10}
+  barks:
+  - Nothing personal.
+  - I go where the odds are.
+  - Three seats, six people. Do the math.

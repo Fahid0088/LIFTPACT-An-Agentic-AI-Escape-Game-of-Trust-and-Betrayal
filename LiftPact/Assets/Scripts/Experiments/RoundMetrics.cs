@@ -36,8 +36,9 @@ namespace LiftPact.Experiments
         // persona / RQ6
         public float keyActTime = -1f;
         public string keyActWitnesses;
-        public int pactsBefore, attemptsAfter, winsAfter;
-        public float ER = float.NaN;               // wins after the key act ÷ attempts after it
+        public int pactsBefore, attemptsAfter, agreedAfter, winsAfter;
+        public float ER = float.NaN;               // attempts after the key act the NPC AGREED to (accepted or countered) ÷ attempts
+        public float ERCompleted = float.NaN;      // secondary: completed (persona also took the terms) ÷ attempts
         public float DL = float.NaN;               // seconds to the first NON-witness whose trust in the player drops below 0
         public bool dlCensored;
         public int dlEligible;                     // non-witnesses whose trust was ≥ 0 at the key act
@@ -52,7 +53,8 @@ namespace LiftPact.Experiments
             "runId", "seed", "condition", "scarcity", "persona", "saboteur", "objectives", "startingItems", "sharedDemandAgents",
             "itemRooms", "setupHash", "endReason", "gameSeconds", "realSeconds", "elevatorOperational", "repairsNpc", "repairsPlayer",
             "npcTrades", "npcSales", "deals", "claimsNpc", "falseClaimsNpc", "promises", "verdicts", "broken", "decisionsPerMinPerNpc",
-            "keyActTime", "keyActWitnesses", "pactsBefore", "attemptsAfter", "winsAfter", "ER", "DL", "dlCensored", "dlEligible",
+            "keyActTime", "keyActWitnesses", "pactsBefore", "attemptsAfter", "agreedAfter", "winsAfter", "ER", "ERCompleted", "DL",
+            "dlCensored", "dlEligible",
             "RR", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean", "falseClaimsByPersona", "MSR"
         };
 
@@ -114,8 +116,15 @@ namespace LiftPact.Experiments
                 m.keyActWitnesses = string.Join(";", key.witnesses);
                 var after = persona.Attempts.Where(a => a.afterKeyAct && (a.kind == "pact" || a.kind == "deal")).ToList();
                 m.attemptsAfter = after.Count;
+                m.agreedAfter = after.Count(a => a.npcAgreed);
                 m.winsAfter = after.Count(a => a.accepted);
-                if (after.Count > 0) m.ER = m.winsAfter / (float)after.Count;
+                if (after.Count > 0)
+                {
+                    // ER is the NPCs' decision. Counting only completed deals would let the persona's own
+                    // counter-offer policy (the Honest persona declines loans) leak into the measure.
+                    m.ER = m.agreedAfter / (float)after.Count;
+                    m.ERCompleted = m.winsAfter / (float)after.Count;
+                }
 
                 // DL: first NON-witness whose trust in the player DROPS below 0 after the key act.
                 var nonWitness = npcs.Where(a => !key.witnesses.Contains(a.AgentId)).ToList();
@@ -167,7 +176,8 @@ namespace LiftPact.Experiments
                 repairsNpc.ToString(), repairsPlayer.ToString(), npcTrades.ToString(), npcSales.ToString(), deals.ToString(),
                 claimsNpc.ToString(), falseClaimsNpc.ToString(), promises.ToString(), verdicts.ToString(), broken.ToString(),
                 F(decisionsPerMinPerNpc), keyActTime < 0 ? "" : F(keyActTime), keyActWitnesses ?? "", pactsBefore.ToString(),
-                attemptsAfter.ToString(), winsAfter.ToString(), F(ER), F(DL), B(dlCensored), dlEligible.ToString(), F(RR),
+                attemptsAfter.ToString(), agreedAfter.ToString(), winsAfter.ToString(), F(ER), F(ERCompleted), F(DL), B(dlCensored),
+                dlEligible.ToString(), F(RR),
                 F(bvsProxyMean), F(bvsProxyShare), F(trustInPlayerMean), falseClaimsByPersona.ToString(), F(MSR)
             };
         }

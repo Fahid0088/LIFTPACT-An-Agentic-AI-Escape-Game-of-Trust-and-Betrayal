@@ -56,7 +56,7 @@
 
 | Variable | Definition | Source |
 |---|---|---|
-| ER | Deals + pacts the persona wins after its key act ÷ attempts after it | `persona` log lines |
+| ER | Deals + pacts after the persona's key act that the NPC **agreed to** (accepted, or answered with a counter-offer) ÷ attempts after it. This is the NPC's decision, independent of the persona's counter-offer policy. Secondary: ER_completed (the persona also took the terms) | `persona` log lines (`npcAgreed`, `accepted`) |
 | BVS | Support votes the persona gets in the finale ÷ voters. Before Phase 8 only a **proxy** (mean S_i(player), `VoteEstimator`) | `round_metrics` / Phase 8 `VoteCast` |
 | DL | Game seconds from the key act to the first non-witness NPC whose trust in the player drops below 0 (censored if never) | `trust` log lines |
 | RR | Share of NPCs with a Broke(player, ·) belief, E ≥ 0.6, at round end | `belief` log lines |
@@ -94,6 +94,13 @@ which keeps the pact. Manipulator: the first false claim.
 - Rounds that end early because the elevator was repaired are kept. Their length is reported.
 - Engine errors or timeouts (no CSV row) are re-run once with the same seed. A second failure is reported as missing.
 - ER is undefined when there are no attempts after the key act. Such rounds are excluded from ER only.
+
+## 6b. Changes made after the pilot (before registration)
+
+- ER was first defined on completed deals. The pilot showed this lets the persona's counter-offer policy bias it:
+  the Honest persona declines loans, and NPCs offer loans precisely when they trust the player highly.
+- ER now counts the NPC's decision; completed deals are reported as the secondary ER_completed.
+- See `DEVELOPMENT_STATUS.md` ("Investigation: the apparent honest-player cost") and `results/t1/pilot_report.md`.
 
 ## 7. Other
 

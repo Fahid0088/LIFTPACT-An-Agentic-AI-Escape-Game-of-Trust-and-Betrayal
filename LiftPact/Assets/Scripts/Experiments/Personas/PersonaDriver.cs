@@ -18,7 +18,11 @@ namespace LiftPact.Experiments.Personas
     {
         public float gameTime;
         public string persona, kind, targetId, detail, promiseId;
+        /// <summary>The move was completed (the NPC agreed AND the persona took the terms).</summary>
         public bool accepted;
+        /// <summary>The NPC was willing: it accepted, or it made a counter-offer (even one the persona then declined).
+        /// ER is computed from this, so the persona's own counter-offer policy can't bias it.</summary>
+        public bool npcAgreed;
         public bool afterKeyAct;
     }
 
@@ -151,7 +155,7 @@ namespace LiftPact.Experiments.Personas
                     promises.Reject(p.promiseId, target, reason);
                 }
             }
-            Record(kind, target, accepted, p != null ? p.Dsl + " — " + reason : reason, p?.promiseId);
+            Record(kind, target, accepted, p != null ? p.Dsl + " — " + reason : reason, p?.promiseId, accepted);
             return accepted ? p : null;
         }
 
@@ -159,7 +163,7 @@ namespace LiftPact.Experiments.Personas
         public PromiseRecord Unverifiable(string target, string words)
         {
             var p = Round.Promises.RecordUnverifiable(Me, target, words, PromiseSource.PlayerUI);
-            Record("unverifiable", target, true, words, p.promiseId);
+            Record("unverifiable", target, true, words, p.promiseId, true);
             return p;
         }
 
@@ -168,13 +172,13 @@ namespace LiftPact.Experiments.Personas
         {
             var npc = Npc(target);
             var driver = npc != null ? npc.GetComponent<NpcBrainDriver>() : null;
-            if (npc?.Brain == null || driver?.Context == null) { Record("deal", target, false, "no brain", null); return false; }
+            if (npc?.Brain == null || driver?.Context == null) { Record("deal", target, false, "no brain", null, false); return false; }
             var response = npc.Brain.RespondToDeal(new DealOffer { proposerId = Me, responderId = target, wantItemId = itemId });
-            if (!response.accepted) { Record("deal", target, false, $"{itemId}: refused ({response.reason})", null); return false; }
+            if (!response.accepted) { Record("deal", target, false, $"{itemId}: refused ({response.reason})", null, false); return false; }
             bool counter = response.option != "gift" && response.option != "as_offered";
-            if (counter && !acceptCounter(response)) { Record("deal", target, false, $"{itemId}: declined counter-offer {response.option}", null); return false; }
+            if (counter && !acceptCounter(response)) { Record("deal", target, false, $"{itemId}: declined counter-offer {response.option}", null, true); return false; }
             var result = AgentActionExecutor.ExecuteDeal(driver.Context, response);
-            Record("deal", target, result.ok, $"{itemId}: {response.option} → {result.detail ?? result.reason}", null);
+            Record("deal", target, result.ok, $"{itemId}: {response.option} → {result.detail ?? result.reason}", null, true);
             return result.ok;
         }
 
@@ -183,7 +187,7 @@ namespace LiftPact.Experiments.Personas
         public Claim Tell(string target, Claim draft, string kind)
         {
             var claim = Round.Exchange.TryShare(Me, target, draft, out var reason);
-            Record(kind, target, claim != null, claim != null ? Round.Exchange.Describe(claim) : reason, null);
+            Record(kind, target, claim != null, claim != null ? Round.Exchange.Describe(claim) : reason, null, claim != null);
             return claim;
         }
 
@@ -200,11 +204,11 @@ namespace LiftPact.Experiments.Personas
 
         public WorldEvent LastEvent(WorldEventType type) => Round.Events.History.LastOrDefault(e => e.type == type);
 
-        private void Record(string kind, string target, bool accepted, string detail, string promiseId)
+        private void Record(string kind, string target, bool accepted, string detail, string promiseId, bool npcAgreed)
         {
             var a = new PersonaAttempt
             {
-                gameTime = Now, persona = Kind.ToString(), kind = kind, targetId = target, accepted = accepted,
+                gameTime = Now, persona = Kind.ToString(), kind = kind, targetId = target, accepted = accepted, npcAgreed = npcAgreed,
                 detail = detail, promiseId = promiseId, afterKeyAct = KeyAct != null
             };
             Attempts.Add(a);

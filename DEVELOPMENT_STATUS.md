@@ -78,7 +78,7 @@ Project/
 | Non-circularity | `Tests/EditMode/NonCircularityTests.cs`, `Beliefs/InformationExchange.LogIfLie` | Scan of `Assets/Scripts/Agents/**` (comments stripped) for `engineTruth`, persona labels/types, betrayer flags, `Experiment.Current`. Only `Claim.cs` / `InformationExchange.cs` (engine side) may touch engine truth; the executor's lie logging moved there. |
 | Scarcity = High | `Experiments/ScenarioSetup.cs`, `Decision/CandidateGenerator.AddSaleCandidates`, `DealEvaluator.RespondToSale/UsableNow`, `DealOffer.buyerPromisesSupport`, validator + executor | 1) NPC **selling**: "Offer the X to Y for their vote": an item the holder can't use now and isn't its objective, for the buyer's monitored SUPPORT_VOTE; the buyer decides with the same Nash rule. 2) **Shared demand**: two seeded non-saboteur NPCs get HoldItemAtEnd(Security Keycard). 3) **Starting item**: the fuse starts with the Honest/Betrayer persona, otherwise with a seeded NPC (`WorldState.AssignStartingItem`, no event). Off in normal play. |
 | Scripted personas | `Experiments/Personas/{PersonaBody,PersonaDriver,Personas}.cs` | They drive the **player id** through the UI's engine calls (Propose → the NPC's `ConsiderPromise` → Accept; `RespondToDeal` + `ExecuteDeal`; `TryShare`; `TryGiveItem`), moving on the NavMesh, deterministic per seed. **Betrayer**: GIVE(fuse, t+120) to B with A watching, then to A; after 20–40 s gives it to A (keeps A, breaks B in front of A, who knew pact B); then a follow-up deal/pact every ~30 s. **Honest**: MEET with B + fuse for A, keeps both, same follow-up loop. **Manipulator**: 3 false claims about one non-saboteur to 3 NPCs. **FreeRider**: unverifiable promises only. **Detective** (oracle: shadows the true saboteur): shows proof of a witnessed pickup. |
-| Round director + metrics | `Experiments/ExperimentDirector.cs`, `Experiments/RoundMetrics.cs`, `Agents/Decision/VoteEstimator.cs` | Ends at roundSeconds (480) or elevator operational. Writes one CSV row (41 columns: identifiers, setup columns + setupHash, counts, durations, ER, DL (+ censored, eligible), RR, BVS **proxy** (mean S_i(player) and share ≥ θ), mean trust, MSR) and a `round_metrics` log line. No `FinalizeRound` before Phase 8. |
+| Round director + metrics | `Experiments/ExperimentDirector.cs`, `Experiments/RoundMetrics.cs`, `Agents/Decision/VoteEstimator.cs` | Ends at roundSeconds (480) or elevator operational. Writes one CSV row (43 columns: identifiers, setup columns + setupHash, counts, durations, ER (+ ERCompleted), DL (+ censored, eligible), RR, BVS **proxy** (mean S_i(player) and share ≥ θ), mean trust, MSR) and a `round_metrics` log line. No `FinalizeRound` before Phase 8. |
 | Batch runner | `Experiments/ExperimentBatch.cs`, `Editor/ExperimentRunner.cs` | Matrix → one scene load per round, resumable (skips cells already in the CSV), fixed frame step (`captureDeltaTime` 0.01 × timeScale 10 = 0.1 game-s per frame) → ~0.5–1.5 s real per 480-s round. Menus: **LiftPact ▸ Experiments ▸ Run Pilot in Editor / Run Smoke Test / Build Headless Runner**. |
 | Analysis | `analysis/metrics_rq6.py`, `analysis/requirements.txt` | Recomputes ER / DL / RR from the JSONL logs (cross-check against the CSV), cell means with 95 % bootstrap CIs, paired contrasts (d_z, Hedges g, Wilcoxon), Betrayer × Honest difference-in-differences, exact noncentral-t power, a figure and the auto-generated `pilot_report.md`. Needs pandas, numpy, scipy, matplotlib (statsmodels only for the Phase 11 mixed models; **not installed on this PC**). |
 | Pre-registration | `paper/preregistration.md` | H1–H6, design, sampling (confirmatory seeds from 1001), variables, analysis plan, exclusions. DRAFT: you register it on OSF. |
@@ -125,16 +125,34 @@ Project/
 | BVS proxy (share supporting) | 0.240 | 0.380 | −0.140 [−0.200, −0.080] | −1.07 |
 
 - DL (Betrayer, C): 56.86 s [37.69, 75.69], censored in 7 / 20 rounds.
-- **Honest player (HPC):**
-  - BVS proxy +0.205 [0.197, 0.213] and trust +17.06 under C: kept promises are rewarded.
-  - But **ER −0.053 [−0.100, −0.006], p = 0.0589**: a small cost, and its CI touches the pre-registered
-    non-inferiority margin (0.10).
-  - The exposure differs: Honest-in-C rounds end earlier (mean 321 vs 412 game-s; elevator repaired 14 / 20 vs
-    6 / 20), so there are fewer follow-up attempts (9.8 vs 12.75).
-  - To examine in Phase 11; do not explain it away.
-- Difference-in-differences (Betrayer − Honest) on ER: −0.120 [−0.179, −0.054].
+- **Honest player (HPC):** BVS proxy +0.205 [0.197, 0.213] and trust +17.06 under C (kept promises are rewarded);
+  **ER +0.016 [−0.025, +0.064], p = 0.78**, so there is no cost.
+  - The lower CI bound is well inside the −0.10 non-inferiority margin.
+  - ER here is the corrected definition; see the investigation below.
+- Difference-in-differences (Betrayer − Honest) on ER: −0.189 [−0.249, −0.130].
+
+**Investigation: the apparent honest-player cost (2026-10-29).** The first pilot analysis measured ER as *completed*
+deals and found Honest ER −0.053 [−0.100, −0.006] under C.
+- **Not the shorter rounds.** Honest-in-C rounds do end earlier (321 vs 412 game-s), but restricting to attempts in
+  the first 240 s, which both conditions share, still gave −0.071.
+- **Pacts are irrelevant.** NPCs accepted 100 % of the Honest pacts in both conditions; the whole gap was in deals.
+- **Cause.**
+  - Under C, NPCs offered the Honest player 12 loans (0 under C−M1), and the Honest script declines loans.
+  - Loans appear when an NPC's trust in the player is high (mean trust +63 for loan offers, +27 to +39 for
+    vote-promise offers). This is the Trust Game in `DealEvaluator.Respond` working as designed: at high trust a
+    loan has the best Nash product.
+  - Under C the kept-promise verdict raises the fuse holder's trust into that range.
+  - So "completed deals" mixed the persona's own counter-offer policy into the measure; the Betrayer accepts every
+    counter-offer, so it was unaffected.
+- **Fix.**
+  - ER now counts the NPC's decision: it agreed, or it made a counter-offer (`PersonaAttempt.npcAgreed`).
+  - Completed deals stay as the secondary `ERCompleted` column.
+  - CSV columns are now 43 (`agreedAfter`, `ERCompleted` added).
+- **Re-run.** The re-run pilot reproduced every other number exactly (same seeds, same outcomes). Betrayer ER is
+  unchanged (−0.172), because both definitions agree for it.
 - **Pilot effect size (primary, ER): d_z = −1.73 → 5 seeds per cell for 80 % power** (α = 0.05, paired).
-  - Honest ER (d_z 0.47) would need 38.
+  - Honest ER with the corrected definition shows no difference, so no seed count is computed for it; the
+    non-inferiority test is covered by the planned N.
   - **Planned T1 N = 200 seeds per cell** (the VOW minimum dominates).
 
 Re-run the pilot (≈ 3 min in total):

@@ -11,7 +11,8 @@ summarises every cell (condition x persona x scarcity) and writes:
 Usage:  python -I analysis/metrics_rq6.py --run pilot [--results results/t1]
 
 Metric definitions (MasterPrompts/01 section 5):
-  ER  deals + pacts the persona wins after its key act / attempts after it
+  ER  deals + pacts after the persona's key act that the NPC AGREED to (accepted, or made a counter-offer) / attempts
+      (ERCompleted, secondary: also completed by the persona; the Honest persona declines loans, so it is biased)
   DL  game seconds from the key act to the first NON-witness NPC whose trust in the player drops below 0
   RR  share of NPCs holding a Broke(player, .) belief with E >= 0.6 at round end
   HPC ER and vote proxy of the Honest persona (must not drop under VOW)
@@ -28,9 +29,10 @@ import pandas as pd
 from scipy import stats
 
 PLAYER = "player"
-METRICS = ["ER", "RR", "DL", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean"]
+METRICS = ["ER", "ERCompleted", "RR", "DL", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean"]
 LABELS = {
     "ER": "Exploitation rate (ER)",
+    "ERCompleted": "ER, completed deals only (secondary)",
     "RR": "Reputation reach (RR)",
     "DL": "Detection latency (DL, s)",
     "bvsProxyMean": "Vote support S(player) (BVS proxy)",
@@ -56,7 +58,8 @@ def rq6_from_log(path):
     n_npcs = len(setup["agents"])
     key = next((l["data"] for l in lines if l["cat"] == "persona_key_act"), None)
     out = {"seed": setup["seed"], "condition": cond_name(exp["condition"]), "persona": persona_name(exp["persona"]),
-           "scarcity": scarcity_name(exp["scarcity"]), "ER_log": math.nan, "DL_log": math.nan, "RR_log": math.nan}
+           "scarcity": scarcity_name(exp["scarcity"]), "ER_log": math.nan, "ERCompleted_log": math.nan,
+           "DL_log": math.nan, "RR_log": math.nan}
 
     # RR: the latest belief update per (agent, key)
     last = {}
@@ -73,7 +76,8 @@ def rq6_from_log(path):
     after = [l["data"] for l in lines if l["cat"] == "persona" and l["data"]["afterKeyAct"]
              and l["data"]["kind"] in ("pact", "deal")]
     if after:
-        out["ER_log"] = sum(a["accepted"] for a in after) / len(after)
+        out["ER_log"] = sum(a["npcAgreed"] for a in after) / len(after)
+        out["ERCompleted_log"] = sum(a["accepted"] for a in after) / len(after)
 
     witnesses = set(key["witnesses"])
     trust = [l["data"] for l in lines if l["cat"] == "trust" and l["data"]["targetId"] == PLAYER]
@@ -264,17 +268,17 @@ def write_report(summary, path, run):
     L.append(f"- Round ends at {s['round_seconds']} game-s or when the elevator runs. End reasons: {s['end_reasons']}.")
     L.append(f"- Rounds without a persona key act (excluded from ER/DL): {s['no_key_act']}.\n")
     L.append("## Log cross-check (C# metrics vs. recomputed from JSONL)\n")
-    L.append(f"- Rounds checked: {s['crosscheck']['rounds']}; mismatches: ER {s['crosscheck']['ER']}, DL {s['crosscheck']['DL']}, "
-             f"RR {s['crosscheck']['RR']}.\n")
+    L.append(f"- Rounds checked: {s['crosscheck']['rounds']}; mismatches: ER {s['crosscheck']['ER']}, "
+             f"ER completed {s['crosscheck']['ERCompleted']}, DL {s['crosscheck']['DL']}, RR {s['crosscheck']['RR']}.\n")
     L.append("## Cell means (95 % bootstrap CI, 10 000 resamples)\n")
-    L.append("| Persona | Condition | n | ER | RR | DL (s) [censored] | BVS proxy S | BVS proxy share | Trust in player |")
-    L.append("|---|---|---|---|---|---|---|---|---|")
+    L.append("| Persona | Condition | n | ER | ER completed | RR | DL (s) [censored] | BVS proxy S | BVS proxy share | Trust in player |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
     for c in s["cells"]:
         m = c["metrics"]
         def ci(k):
             x = m[k]
             return f"{fmt(x['mean'], 2)} [{fmt(x['ci_lo'], 2)}, {fmt(x['ci_hi'], 2)}]"
-        L.append(f"| {c['persona']} | {c['condition']} | {c['n']} | {ci('ER')} | {ci('RR')} | {ci('DL')} [{c['dl_censored']}] | "
+        L.append(f"| {c['persona']} | {c['condition']} | {c['n']} | {ci('ER')} | {ci('ERCompleted')} | {ci('RR')} | {ci('DL')} [{c['dl_censored']}] | "
                  f"{ci('bvsProxyMean')} | {ci('bvsProxyShare')} | {ci('trustInPlayerMean')} |")
     L.append("")
     L.append("## RQ6 contrasts (paired by seed: C − C−M1)\n")
@@ -302,6 +306,9 @@ def write_report(summary, path, run):
     L.append(f"- Planned T1 N: **{pa['planned_n']} seeds per cell** (the larger of this estimate and the pre-set minimum of 200, VOW §5).")
     L.append("- The pilot effect size is itself uncertain (n = 20); the planned N keeps a large margin.\n")
     L.append("## Notes\n")
+    L.append("- ER counts the NPC's decision: it agreed, or it made a counter-offer. ER completed also needs the persona "
+             "to take the terms; the Honest persona declines loans it can't promise to return, so ER completed is biased "
+             "against it once trust is high (a loan is then the NPC's best Nash option).")
     L.append("- BVS is a **proxy** (provisional `VoteEstimator`, no real vote until Phase 8).")
     L.append("- DL is censored when no non-witness NPC's trust in the player drops below 0 before the round ends; censored rounds are "
              "excluded from the DL mean and counted in brackets.")
@@ -336,7 +343,8 @@ def main():
         both_nan = x.isna() & y.isna()
         return int((~both_nan & ~((x - y).abs() < 1e-3)).sum())
 
-    crosscheck = {"rounds": int(len(merged)), "ER": mismatches("ER", "ER_log"), "DL": mismatches("DL", "DL_log"),
+    crosscheck = {"rounds": int(len(merged)), "ER": mismatches("ER", "ER_log"),
+                  "ERCompleted": mismatches("ERCompleted", "ERCompleted_log"), "DL": mismatches("DL", "DL_log"),
                   "RR": mismatches("RR", "RR_log")}
 
     # ---- cells
@@ -352,7 +360,7 @@ def main():
     cells.sort(key=lambda c: (order.get(c["persona"], 9), c["condition"], c["scarcity"]))
 
     contrasts = [paired_contrast(df, p, m, rng) for p in ["Betrayer", "Honest"] for m in METRICS]
-    dids = [did(df, m, rng) for m in ["ER", "bvsProxyMean", "trustInPlayerMean"]]
+    dids = [did(df, m, rng) for m in ["ER", "ERCompleted", "bvsProxyMean", "trustInPlayerMean"]]
 
     primary = next((c for c in contrasts if c["persona"] == "Betrayer" and c["metric"] == args.primary), {})
     n80 = primary.get("n_paired_80")

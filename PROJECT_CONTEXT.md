@@ -188,7 +188,8 @@ trigger the vote, get a result, and inspect agent state in the Agent Inspector.
   - Scripted personas drive the player id through the UI's engine APIs.
   - Results: one CSV row per round in `results/t1/<runId>.csv` + JSONL logs. `analysis/metrics_rq6.py` recomputes
     the metrics from the logs.
-  - The ER "key act" is the persona's pivotal act (the betrayal, or the matched honest gift). Rounds end at 480 s or
+  - The ER "key act" is the persona's pivotal act (the betrayal, or the matched honest gift). ER counts the NPC's
+    decision (agreed or counter-offered), not completed deals, so persona counter-offer policies can't bias it. Rounds end at 480 s or
     when the elevator runs. No `FinalizeRound` before Phase 8 (vote promises stay open).
 - **Art & UI direction:** `MasterPrompts/04_ART_AND_UI_DIRECTION.md`.
   - "Grand Hotel Noir, 1970s", stylized low-poly, CC0 assets with every licence recorded.

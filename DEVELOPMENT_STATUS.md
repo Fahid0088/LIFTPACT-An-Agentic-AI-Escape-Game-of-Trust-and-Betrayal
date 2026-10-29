@@ -295,8 +295,9 @@ Items are single-use and honest NPCs use them as soon as they find them, so the 
 - Unlocked doors stay open (no close) to avoid trapping the player in a door; fine for MVP.
 - Template leftovers (`Assets/Scenes/SampleScene.unity`, `Assets/TutorialInfo`, `Assets/Readme.asset`) can be deleted.
 - **WebGL Build Support module is not installed** in Unity Hub (only Windows). Install before the Web build phase.
-- Project is not under version control yet. When you `git init`, ignore `LiftPact/Builds/`, `LiftPact/ThirdPartyDownloads/`
-  and `results/t1/logs/` (230 MB for the 80-round pilot). Keep the CSVs, reports and figures.
+- Git (2026-10-29, branch `main`, no remote yet). `.gitignore` leaves out Unity `Library/Temp/Logs/UserSettings/Builds`,
+  `LiftPact/ThirdPartyDownloads/`, `results/**/logs/` (230 MB for the pilot), `Papers/` (published PDFs, third-party
+  copyright) and `.env` files. `.gitattributes` keeps Unity YAML as text; the baked NavMesh asset is binary.
 - **Phase 11 log volume:** about 2.9 MB per round, mostly the per-NPC memory exports. 200 seeds × 50 cells would be
   ~29 GB. Add a "lean logs" switch (no memory exports, gzip JSONL) before the full T1 run.
 - The Detective persona is an ORACLE (it reads the true saboteur from the setup). Label it so in the paper.
@@ -325,6 +326,6 @@ The full roadmap is the phase prompts in `MasterPrompts/` (Phases 1–13, see `0
 3. **Phase 8: finale (vote, seats, Shapley, the real BVS)** → `MasterPrompts/PHASE_08_Final_Vote_Ending.md`
 
 Before Phase 6:
-- `git init` + commit (with the ignores listed under known issues).
+- Optional: push to a private GitHub repository (needed later for the Phase 12 release + Zenodo DOI).
 - Read `results/t1/pilot_report.md` and `paper/preregistration.md`. Register the pre-registration on OSF before
   Phase 11 (it is yours to submit).

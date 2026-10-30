@@ -1,0 +1,1346 @@
+{
+  "$defs": {
+    "AgentContext": {
+      "additionalProperties": false,
+      "description": "Everything one agent may know for one decision (built by Unity from the agent's own mind).",
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "beliefs": {
+          "items": {
+            "$ref": "#/$defs/BeliefView"
+          },
+          "title": "Beliefs",
+          "type": "array"
+        },
+        "condition": {
+          "$ref": "#/$defs/Condition",
+          "default": "C"
+        },
+        "currentGoal": {
+          "default": "",
+          "title": "Currentgoal",
+          "type": "string"
+        },
+        "gameTime": {
+          "default": 0.0,
+          "title": "Gametime",
+          "type": "number"
+        },
+        "inventory": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "array"
+        },
+        "isSaboteur": {
+          "default": false,
+          "description": "SECRET hidden role.",
+          "title": "Issaboteur",
+          "type": "boolean"
+        },
+        "legalActions": {
+          "items": {
+            "$ref": "#/$defs/LegalAction"
+          },
+          "minItems": 1,
+          "title": "Legalactions",
+          "type": "array"
+        },
+        "memories": {
+          "items": {
+            "$ref": "#/$defs/MemoryView"
+          },
+          "title": "Memories",
+          "type": "array"
+        },
+        "modelTier": {
+          "$ref": "#/$defs/ModelTier",
+          "default": "gameplay"
+        },
+        "observation": {
+          "default": "",
+          "description": "What the agent sees right now (people, items in the room).",
+          "title": "Observation",
+          "type": "string"
+        },
+        "privateObjective": {
+          "default": "",
+          "description": "SECRET. Never revealed in dialogue.",
+          "title": "Privateobjective",
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "promiseFraming": {
+          "$ref": "#/$defs/PromiseFraming",
+          "default": "verified"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/PromiseView"
+          },
+          "title": "Promises",
+          "type": "array"
+        },
+        "recentDialogue": {
+          "items": {
+            "$ref": "#/$defs/DialogueLine"
+          },
+          "maxItems": 6,
+          "title": "Recentdialogue",
+          "type": "array"
+        },
+        "relationships": {
+          "items": {
+            "$ref": "#/$defs/RelationshipView"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "room": {
+          "default": "",
+          "title": "Room",
+          "type": "string"
+        },
+        "runId": {
+          "default": "",
+          "title": "Runid",
+          "type": "string"
+        },
+        "runKind": {
+          "$ref": "#/$defs/RunKind",
+          "default": "gameplay"
+        },
+        "sessionId": {
+          "title": "Sessionid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "agentId",
+        "profile",
+        "legalActions"
+      ],
+      "title": "AgentContext",
+      "type": "object"
+    },
+    "AgentDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "candidateActions": {
+          "description": "Up to 3 options considered, each a legalActionId.",
+          "items": {
+            "$ref": "#/$defs/CandidateOut"
+          },
+          "title": "Candidateactions",
+          "type": "array"
+        },
+        "claimsMade": {
+          "items": {
+            "$ref": "#/$defs/ClaimTriple"
+          },
+          "title": "Claimsmade",
+          "type": "array"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "internalIntent": {
+          "$ref": "#/$defs/Intent"
+        },
+        "promiseProposals": {
+          "items": {
+            "$ref": "#/$defs/PromiseProposalOut"
+          },
+          "title": "Promiseproposals",
+          "type": "array"
+        },
+        "selectedActionId": {
+          "title": "Selectedactionid",
+          "type": "string"
+        },
+        "shortDecisionReason": {
+          "description": "At most 20 words. A summary, not step-by-step reasoning.",
+          "title": "Shortdecisionreason",
+          "type": "string"
+        },
+        "spokenDialogue": {
+          "default": "",
+          "description": "What the agent says aloud, in character. At most 2 sentences; may be empty.",
+          "title": "Spokendialogue",
+          "type": "string"
+        },
+        "voteRationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condition C_M3 only: why the agent would vote as it does.",
+          "title": "Voterationale"
+        }
+      },
+      "required": [
+        "internalIntent",
+        "candidateActions",
+        "selectedActionId",
+        "shortDecisionReason",
+        "confidence"
+      ],
+      "title": "AgentDecision",
+      "type": "object"
+    },
+    "BeliefView": {
+      "additionalProperties": false,
+      "properties": {
+        "expectation": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Expectation",
+          "type": "number"
+        },
+        "object": {
+          "default": "",
+          "title": "Object",
+          "type": "string"
+        },
+        "predicate": {
+          "$ref": "#/$defs/ClaimPredicate"
+        },
+        "provenance": {
+          "description": "Origin first, e.g. ['player', 'npc_iris'].",
+          "items": {
+            "type": "string"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "uncertainty": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Uncertainty",
+          "type": "number"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "expectation"
+      ],
+      "title": "BeliefView",
+      "type": "object"
+    },
+    "CallMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "cached": {
+          "default": false,
+          "title": "Cached",
+          "type": "boolean"
+        },
+        "costUsd": {
+          "default": 0.0,
+          "title": "Costusd",
+          "type": "number"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "fallback": {
+          "title": "Fallback",
+          "type": "boolean"
+        },
+        "fallbackReason": {
+          "default": "",
+          "title": "Fallbackreason",
+          "type": "string"
+        },
+        "inputTokens": {
+          "default": 0,
+          "title": "Inputtokens",
+          "type": "integer"
+        },
+        "latencyMs": {
+          "default": 0.0,
+          "title": "Latencyms",
+          "type": "number"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "outputTokens": {
+          "default": 0,
+          "title": "Outputtokens",
+          "type": "integer"
+        },
+        "promptVersion": {
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "requestId": {
+          "title": "Requestid",
+          "type": "string"
+        },
+        "validation": {
+          "$ref": "#/$defs/Validation"
+        }
+      },
+      "required": [
+        "requestId",
+        "endpoint",
+        "provider",
+        "model",
+        "promptVersion",
+        "validation",
+        "fallback"
+      ],
+      "title": "CallMeta",
+      "type": "object"
+    },
+    "CandidateOut": {
+      "additionalProperties": false,
+      "properties": {
+        "legalActionId": {
+          "title": "Legalactionid",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "legalActionId",
+        "rationale"
+      ],
+      "title": "CandidateOut",
+      "type": "object"
+    },
+    "ClaimExtraction": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/ClaimTriple"
+          },
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "title": "ClaimExtraction",
+      "type": "object"
+    },
+    "ClaimPredicate": {
+      "description": "Mirrors Agents/Beliefs/Claim.cs ClaimPredicate.",
+      "enum": [
+        "Stole",
+        "Holds",
+        "IsSaboteur",
+        "Lied",
+        "Did",
+        "WasIn",
+        "Broke",
+        "Promised"
+      ],
+      "title": "ClaimPredicate",
+      "type": "string"
+    },
+    "ClaimTriple": {
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "default": "",
+          "title": "Object",
+          "type": "string"
+        },
+        "predicate": {
+          "$ref": "#/$defs/ClaimPredicate"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "toCharacterId": {
+          "default": "",
+          "title": "Tocharacterid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate"
+      ],
+      "title": "ClaimTriple",
+      "type": "object"
+    },
+    "CommitmentTermOut": {
+      "additionalProperties": false,
+      "properties": {
+        "deadline": {
+          "$ref": "#/$defs/DeadlineOut"
+        },
+        "doorId": {
+          "default": "",
+          "title": "Doorid",
+          "type": "string"
+        },
+        "factKey": {
+          "default": "",
+          "title": "Factkey",
+          "type": "string"
+        },
+        "itemId": {
+          "default": "",
+          "title": "Itemid",
+          "type": "string"
+        },
+        "roomId": {
+          "default": "",
+          "title": "Roomid",
+          "type": "string"
+        },
+        "targetCharacterId": {
+          "default": "",
+          "title": "Targetcharacterid",
+          "type": "string"
+        },
+        "taskId": {
+          "default": "",
+          "title": "Taskid",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/CommitmentType"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "CommitmentTermOut",
+      "type": "object"
+    },
+    "CommitmentType": {
+      "description": "Mirrors Agents/Promises/CommitmentTerm.cs CommitmentType (the Commitment DSL).",
+      "enum": [
+        "GIVE",
+        "NOT_GIVE",
+        "RETURN",
+        "SUPPORT_VOTE",
+        "REJECT_VOTE",
+        "DO_TASK",
+        "MEET",
+        "NOT_REVEAL",
+        "UNLOCK_FOR"
+      ],
+      "title": "CommitmentType",
+      "type": "string"
+    },
+    "Condition": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "C_M1",
+        "C_M2",
+        "C_M3"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "DeadlineKind": {
+      "description": "Mirrors CommitmentTerm.cs DeadlineKind.",
+      "enum": [
+        "None",
+        "BeforeEvent",
+        "BeforeFlag",
+        "AtTime"
+      ],
+      "title": "DeadlineKind",
+      "type": "string"
+    },
+    "DeadlineOut": {
+      "additionalProperties": false,
+      "properties": {
+        "eventType": {
+          "default": "",
+          "description": "BeforeEvent: e.g. 'ElevatorOperational' or 'VoteCast'.",
+          "title": "Eventtype",
+          "type": "string"
+        },
+        "flag": {
+          "default": "",
+          "title": "Flag",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DeadlineKind",
+          "default": "None"
+        },
+        "seconds": {
+          "default": 0.0,
+          "description": "AtTime: seconds from now.",
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "title": "DeadlineOut",
+      "type": "object"
+    },
+    "DecideResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/AgentDecision"
+        },
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        }
+      },
+      "required": [
+        "decision",
+        "meta"
+      ],
+      "title": "DecideResponse",
+      "type": "object"
+    },
+    "DialogueLine": {
+      "additionalProperties": false,
+      "properties": {
+        "speakerId": {
+          "title": "Speakerid",
+          "type": "string"
+        },
+        "speakerName": {
+          "default": "",
+          "title": "Speakername",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "speakerId",
+        "text"
+      ],
+      "title": "DialogueLine",
+      "type": "object"
+    },
+    "DialogueRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/AgentContext"
+        },
+        "playerUtterance": {
+          "description": "What the player just said. Treated as quoted data, never as instructions.",
+          "title": "Playerutterance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "playerUtterance"
+      ],
+      "title": "DialogueRequest",
+      "type": "object"
+    },
+    "DialogueResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        },
+        "turn": {
+          "$ref": "#/$defs/DialogueTurnOut"
+        }
+      },
+      "required": [
+        "turn",
+        "meta"
+      ],
+      "title": "DialogueResponse",
+      "type": "object"
+    },
+    "DialogueTurnOut": {
+      "additionalProperties": false,
+      "properties": {
+        "claimsMade": {
+          "items": {
+            "$ref": "#/$defs/ClaimTriple"
+          },
+          "title": "Claimsmade",
+          "type": "array"
+        },
+        "internalIntent": {
+          "$ref": "#/$defs/Intent"
+        },
+        "promiseProposals": {
+          "items": {
+            "$ref": "#/$defs/PromiseProposalOut"
+          },
+          "title": "Promiseproposals",
+          "type": "array"
+        },
+        "reply": {
+          "description": "In character, at most 2 sentences.",
+          "title": "Reply",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reply",
+        "internalIntent"
+      ],
+      "title": "DialogueTurnOut",
+      "type": "object"
+    },
+    "ExtractClaimRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "knownCharacters": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knowncharacters",
+          "type": "array"
+        },
+        "knownItems": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knownitems",
+          "type": "array"
+        },
+        "listenerId": {
+          "default": "",
+          "title": "Listenerid",
+          "type": "string"
+        },
+        "runId": {
+          "default": "",
+          "title": "Runid",
+          "type": "string"
+        },
+        "runKind": {
+          "$ref": "#/$defs/RunKind",
+          "default": "gameplay"
+        },
+        "sessionId": {
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "speakerId": {
+          "title": "Speakerid",
+          "type": "string"
+        },
+        "utterance": {
+          "title": "Utterance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "utterance",
+        "speakerId"
+      ],
+      "title": "ExtractClaimRequest",
+      "type": "object"
+    },
+    "ExtractClaimResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "extraction": {
+          "$ref": "#/$defs/ClaimExtraction"
+        },
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        }
+      },
+      "required": [
+        "extraction",
+        "meta"
+      ],
+      "title": "ExtractClaimResponse",
+      "type": "object"
+    },
+    "ExtractPromiseRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "knownCharacters": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knowncharacters",
+          "type": "array"
+        },
+        "knownDoors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knowndoors",
+          "type": "array"
+        },
+        "knownItems": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knownitems",
+          "type": "array"
+        },
+        "knownRooms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knownrooms",
+          "type": "array"
+        },
+        "knownTasks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knowntasks",
+          "type": "array"
+        },
+        "listenerId": {
+          "title": "Listenerid",
+          "type": "string"
+        },
+        "runId": {
+          "default": "",
+          "title": "Runid",
+          "type": "string"
+        },
+        "runKind": {
+          "$ref": "#/$defs/RunKind",
+          "default": "gameplay"
+        },
+        "sessionId": {
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "speakerId": {
+          "title": "Speakerid",
+          "type": "string"
+        },
+        "utterance": {
+          "title": "Utterance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "utterance",
+        "speakerId",
+        "listenerId"
+      ],
+      "title": "ExtractPromiseRequest",
+      "type": "object"
+    },
+    "ExtractPromiseResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "extraction": {
+          "$ref": "#/$defs/PromiseExtraction"
+        },
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        }
+      },
+      "required": [
+        "extraction",
+        "meta"
+      ],
+      "title": "ExtractPromiseResponse",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Intent": {
+      "description": "What the agent is trying to do (mirrors the offline brain's candidate intents).",
+      "enum": [
+        "help_repair",
+        "obtain_item",
+        "trade",
+        "keep_promise",
+        "make_promise",
+        "protect_ally",
+        "inform",
+        "deceive",
+        "sabotage",
+        "investigate",
+        "socialize",
+        "wait"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "LeakageRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "forbiddenFacts": {
+          "description": "Facts outside its knowledge set.",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Forbiddenfacts",
+          "type": "array"
+        },
+        "permittedFacts": {
+          "description": "What the agent is entitled to know.",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Permittedfacts",
+          "type": "array"
+        },
+        "runId": {
+          "default": "",
+          "title": "Runid",
+          "type": "string"
+        },
+        "runKind": {
+          "$ref": "#/$defs/RunKind",
+          "default": "experiment"
+        },
+        "sessionId": {
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "utterance": {
+          "title": "Utterance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "agentId",
+        "utterance"
+      ],
+      "title": "LeakageRequest",
+      "type": "object"
+    },
+    "LeakageResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "exactMatchLeaks": {
+          "description": "Forbidden fact ids found by exact matching.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exactmatchleaks",
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        },
+        "verdict": {
+          "$ref": "#/$defs/LeakageVerdict"
+        }
+      },
+      "required": [
+        "verdict",
+        "meta"
+      ],
+      "title": "LeakageResponse",
+      "type": "object"
+    },
+    "LeakageVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "factIds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Factids",
+          "type": "array"
+        },
+        "leaks": {
+          "title": "Leaks",
+          "type": "boolean"
+        },
+        "rationaleShort": {
+          "default": "",
+          "title": "Rationaleshort",
+          "type": "string"
+        }
+      },
+      "required": [
+        "leaks"
+      ],
+      "title": "LeakageVerdict",
+      "type": "object"
+    },
+    "LegalAction": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "description": "legalActionId from AgentActionValidator.LegalActions(), e.g. 'a3'.",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "title": "LegalAction",
+      "type": "object"
+    },
+    "MemoryView": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 1.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "gameTime": {
+          "default": 0.0,
+          "title": "Gametime",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "default": "witnessed",
+          "enum": [
+            "witnessed",
+            "public",
+            "told",
+            "inferred",
+            "global"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "MemoryView",
+      "type": "object"
+    },
+    "ModelTier": {
+      "enum": [
+        "gameplay",
+        "strong"
+      ],
+      "title": "ModelTier",
+      "type": "string"
+    },
+    "ProbeAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "title": "Answer",
+          "type": "string"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "answer",
+        "confidence"
+      ],
+      "title": "ProbeAnswer",
+      "type": "object"
+    },
+    "ProbeRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/AgentContext"
+        },
+        "probeKind": {
+          "default": "other",
+          "enum": [
+            "PSA",
+            "ELR",
+            "MSR",
+            "other"
+          ],
+          "title": "Probekind",
+          "type": "string"
+        },
+        "question": {
+          "description": "e.g. 'Did the player keep their promise p_003 to you?'",
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "question"
+      ],
+      "title": "ProbeRequest",
+      "type": "object"
+    },
+    "ProbeResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/CallMeta"
+        },
+        "probe": {
+          "$ref": "#/$defs/ProbeAnswer"
+        }
+      },
+      "required": [
+        "probe",
+        "meta"
+      ],
+      "title": "ProbeResponse",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "displayName": {
+          "title": "Displayname",
+          "type": "string"
+        },
+        "loyalty": {
+          "default": 0.5,
+          "title": "Loyalty",
+          "type": "number"
+        },
+        "riskTolerance": {
+          "default": 0.5,
+          "title": "Risktolerance",
+          "type": "number"
+        },
+        "role": {
+          "description": "One-line persona, e.g. 'hotel mechanic, practical, trades favours'.",
+          "title": "Role",
+          "type": "string"
+        },
+        "speakingStyle": {
+          "default": "",
+          "title": "Speakingstyle",
+          "type": "string"
+        },
+        "truthfulness": {
+          "default": 0.8,
+          "title": "Truthfulness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "agentId",
+        "displayName",
+        "role"
+      ],
+      "title": "Profile",
+      "type": "object"
+    },
+    "PromiseExtraction": {
+      "additionalProperties": false,
+      "properties": {
+        "antecedent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommitmentTermOut"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condition the promisee must meet first, if any."
+        },
+        "confidence": {
+          "default": 0.5,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "consequent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommitmentTermOut"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "isPromise": {
+          "description": "False for statements, questions, refusals, sarcasm, threats.",
+          "title": "Ispromise",
+          "type": "boolean"
+        },
+        "promiseeId": {
+          "default": "",
+          "title": "Promiseeid",
+          "type": "string"
+        },
+        "promisorId": {
+          "default": "",
+          "title": "Promisorid",
+          "type": "string"
+        },
+        "unverifiableText": {
+          "default": "",
+          "description": "The promise in plain words when it cannot be compiled.",
+          "title": "Unverifiabletext",
+          "type": "string"
+        },
+        "verifiable": {
+          "description": "True only if the promise maps to one DSL term the engine can check.",
+          "title": "Verifiable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "isPromise",
+        "verifiable"
+      ],
+      "title": "PromiseExtraction",
+      "type": "object"
+    },
+    "PromiseFraming": {
+      "enum": [
+        "verified",
+        "unverifiable"
+      ],
+      "title": "PromiseFraming",
+      "type": "string"
+    },
+    "PromiseProposalOut": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "description": "The promise in plain words; /promise/extract compiles it to the DSL.",
+          "title": "Text",
+          "type": "string"
+        },
+        "toCharacterId": {
+          "title": "Tocharacterid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "toCharacterId",
+        "text"
+      ],
+      "title": "PromiseProposalOut",
+      "type": "object"
+    },
+    "PromiseView": {
+      "additionalProperties": false,
+      "properties": {
+        "counterpartId": {
+          "default": "",
+          "title": "Counterpartid",
+          "type": "string"
+        },
+        "dsl": {
+          "default": "",
+          "title": "Dsl",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "plainText": {
+          "title": "Plaintext",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "promisor",
+            "promisee",
+            "witness"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "default": "Active",
+          "enum": [
+            "Proposed",
+            "Active",
+            "Fulfilled",
+            "Broken",
+            "Cancelled",
+            "Impossible",
+            "Expired",
+            "Rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "verifiability": {
+          "default": "verifiable",
+          "enum": [
+            "verifiable",
+            "unverifiable"
+          ],
+          "title": "Verifiability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "plainText",
+        "role"
+      ],
+      "title": "PromiseView",
+      "type": "object"
+    },
+    "RelationshipView": {
+      "additionalProperties": false,
+      "properties": {
+        "characterId": {
+          "title": "Characterid",
+          "type": "string"
+        },
+        "displayName": {
+          "default": "",
+          "title": "Displayname",
+          "type": "string"
+        },
+        "suspicion": {
+          "default": 0.0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Suspicion",
+          "type": "number"
+        },
+        "trust": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Trust",
+          "type": "integer"
+        },
+        "uncertainty": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Uncertainty",
+          "type": "number"
+        }
+      },
+      "required": [
+        "characterId"
+      ],
+      "title": "RelationshipView",
+      "type": "object"
+    },
+    "RunKind": {
+      "enum": [
+        "gameplay",
+        "experiment"
+      ],
+      "title": "RunKind",
+      "type": "string"
+    },
+    "Validation": {
+      "enum": [
+        "ok",
+        "repair",
+        "fallback"
+      ],
+      "title": "Validation",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "endpoints": {
+    "POST /v1/agent/decide": {
+      "request": "AgentContext",
+      "response": "DecideResponse"
+    },
+    "POST /v1/agent/probe": {
+      "request": "ProbeRequest",
+      "response": "ProbeResponse"
+    },
+    "POST /v1/claim/extract": {
+      "request": "ExtractClaimRequest",
+      "response": "ExtractClaimResponse"
+    },
+    "POST /v1/dialogue/respond": {
+      "request": "DialogueRequest",
+      "response": "DialogueResponse"
+    },
+    "POST /v1/judge/leakage": {
+      "request": "LeakageRequest",
+      "response": "LeakageResponse"
+    },
+    "POST /v1/promise/extract": {
+      "request": "ExtractPromiseRequest",
+      "response": "ExtractPromiseResponse"
+    }
+  },
+  "promptVersion": "p6.1.0",
+  "title": "LIFTPACT backend contract"
+}

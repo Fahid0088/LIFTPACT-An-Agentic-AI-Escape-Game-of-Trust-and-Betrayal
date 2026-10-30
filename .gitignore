@@ -65,6 +65,7 @@ ExportedObj/
 # archive the logs with the Zenodo release (Phase 12) instead.
 /results/**/logs/
 /results/**/*_runner.log
+/backend/logs/
 
 # ---------------------------------------------------------------- course material
 # Published papers (third-party copyright): keep them locally, cite them, don't redistribute.

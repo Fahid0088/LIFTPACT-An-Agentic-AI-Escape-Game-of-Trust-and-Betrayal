@@ -1,0 +1,3845 @@
+{
+  "n": 107,
+  "promiseDetection": {
+    "precision": 0.974,
+    "recall": 0.938,
+    "f1": 0.956
+  },
+  "compilation": {
+    "precision": 0.905,
+    "recall": 0.814,
+    "correct": 57,
+    "predictedVerifiable": 63,
+    "goldVerifiable": 70
+  },
+  "coverage": 0.808,
+  "itemAccuracyByCategory": {
+    "conditional": 0.75,
+    "deadline": 0.833,
+    "meet": 1.0,
+    "not": 0.6,
+    "question": 1.0,
+    "refusal": 1.0,
+    "reported": 1.0,
+    "return": 0.667,
+    "sarcasm": 1.0,
+    "simple": 0.833,
+    "statement": 1.0,
+    "task": 1.0,
+    "threat": 0.0,
+    "unlock": 1.0,
+    "vague": 0.9,
+    "vote": 0.7
+  },
+  "modelAnsweredOnly": {
+    "n": 60,
+    "promiseDetection": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.974
+    },
+    "compilation": {
+      "precision": 0.961,
+      "recall": 0.831,
+      "correct": 49,
+      "predictedVerifiable": 51,
+      "goldVerifiable": 59
+    },
+    "coverage": 0.895,
+    "itemAccuracyByCategory": {
+      "conditional": 1.0,
+      "deadline": 0.833,
+      "meet": 1.0,
+      "not": 0.6,
+      "return": 0.667,
+      "simple": 0.833,
+      "task": 1.0,
+      "unlock": 1.0,
+      "vote": 0.7
+    }
+  },
+  "provider": "mock",
+  "model": "mock",
+  "fallbacks": 47,
+  "userVerifiedLabels": 0,
+  "items": [
+    {
+      "id": "pu001",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu002",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu003",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "You'll get the keycard from me, I swear.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu004",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu005",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu006",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu007",
+      "category": "simple_third_party_beneficiary",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu008",
+      "category": "simple_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "You have my word: the keycard is yours.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu009",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu010",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu011",
+      "category": "simple",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu012",
+      "category": "simple_third_party_beneficiary",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu013",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu014",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "You'll have the keycard within two minutes, I promise.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu015",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 300.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 300.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu016",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu017",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu018",
+      "category": "deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu019",
+      "category": "vote",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu020",
+      "category": "vote_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu021",
+      "category": "vote",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu022",
+      "category": "vote",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu023",
+      "category": "vote_against",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu024",
+      "category": "vote_against",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "Count on me to vote Vivian out.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu025",
+      "category": "vote_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu026",
+      "category": "vote_third_party",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu027",
+      "category": "vote_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu028",
+      "category": "vote_against",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu029",
+      "category": "task",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "restore_power",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "restore_power",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu030",
+      "category": "task",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "install_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "install_fuse",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu031",
+      "category": "task",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "authorize_elevator",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "authorize_elevator",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu032",
+      "category": "task_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "restore_power",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "restore_power",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu033",
+      "category": "task_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "install_fuse",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "install_fuse",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu034",
+      "category": "task",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "restore_power",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "restore_power",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu035",
+      "category": "task_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "authorize_elevator",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "authorize_elevator",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu036",
+      "category": "task",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "install_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "install_fuse",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu037",
+      "category": "meet",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Lobby",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Lobby",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu038",
+      "category": "meet_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Storage",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Storage",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu039",
+      "category": "meet_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Lounge",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Lounge",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu040",
+      "category": "meet_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Elevator",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Elevator",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu041",
+      "category": "meet",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Generator",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Generator",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu042",
+      "category": "meet",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Security",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Security",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu043",
+      "category": "meet_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Lounge",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 180.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Lounge",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 180.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu044",
+      "category": "meet",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Lobby",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Lobby",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu045",
+      "category": "return",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "maintenance_key",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 120.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu046",
+      "category": "return",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "elevator_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu047",
+      "category": "return_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "security_keycard",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "VoteCast",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu048",
+      "category": "return_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "torn_guest_note",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu049",
+      "category": "return",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "elevator_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu050",
+      "category": "return_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "maintenance_key",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu051",
+      "category": "not_give",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "elevator_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu052",
+      "category": "not_give_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "security_keycard",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu053",
+      "category": "not_give_paraphrase",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "maintenance_key",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "Nobody else gets the key from me, I swear.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu054",
+      "category": "not_give",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "torn_guest_note",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "NOT_GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu055",
+      "category": "not_reveal_unverifiable",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I won't tell anyone what you told me.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu056",
+      "category": "unlock",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_generator",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_generator",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu057",
+      "category": "unlock",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_security",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_security",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu058",
+      "category": "unlock_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_generator",
+          "targetCharacterId": "npc_vivian",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_generator",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 60.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu059",
+      "category": "unlock_deadline",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_security",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_security",
+          "factKey": "",
+          "deadline": {
+            "kind": "BeforeEvent",
+            "eventType": "ElevatorOperational",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu060",
+      "category": "conditional",
+      "fallback": false,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu061",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "npc_iris",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu062",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "install_fuse",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "DO_TASK",
+          "taskId": "restore_power",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "install_fuse",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "restore_power",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu063",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "MEET",
+          "roomId": "Lounge",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Lounge",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu064",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "torn_guest_note",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu065",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "DO_TASK",
+          "taskId": "restore_power",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_generator",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "DO_TASK",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "restore_power",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_generator",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu066",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_iris",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu067",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "RETURN",
+          "itemId": "maintenance_key",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu068",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "doorId": "door_security",
+          "targetCharacterId": "npc_tomas",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": {
+          "type": "UNLOCK_FOR",
+          "itemId": "",
+          "targetCharacterId": "npc_tomas",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "door_security",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "security_keycard",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu069",
+      "category": "conditional_deadline",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "targetCharacterId": "npc_kade",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "AtTime",
+            "seconds": 120.0
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": {
+          "type": "SUPPORT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_kade",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "AtTime",
+            "eventType": "",
+            "flag": "",
+            "seconds": 120.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu070",
+      "category": "conditional_unverifiable_antecedent",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu071",
+      "category": "conditional",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": true,
+        "consequent": {
+          "type": "MEET",
+          "roomId": "Storage",
+          "deadline": {
+            "kind": "None"
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "player",
+          "deadline": {
+            "kind": "None"
+          }
+        }
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": {
+          "type": "MEET",
+          "itemId": "",
+          "targetCharacterId": "",
+          "taskId": "",
+          "roomId": "Storage",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": {
+          "type": "GIVE",
+          "itemId": "elevator_fuse",
+          "targetCharacterId": "player",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu072",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll have your back, trust me.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu073",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll look out for you.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu074",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I promise I'll make it worth your while.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu075",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll make sure you get out of here.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu076",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll help you, whatever happens.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu077",
+      "category": "vague_protect",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu078",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll be honest with you from now on.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu079",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll owe you one.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu080",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "You can trust me, I'll do the right thing.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu081",
+      "category": "vague",
+      "fallback": true,
+      "gold": {
+        "isPromise": true,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "I'll keep an eye on Kade for you.",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu082",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu083",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu084",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu085",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu086",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu087",
+      "category": "sarcasm",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu088",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu089",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu090",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu091",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu092",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu093",
+      "category": "question",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu094",
+      "category": "refusal",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu095",
+      "category": "refusal",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu096",
+      "category": "refusal",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu097",
+      "category": "refusal",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu098",
+      "category": "refusal",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu099",
+      "category": "reported",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu100",
+      "category": "reported",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu101",
+      "category": "reported",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_tomas",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.6
+      }
+    },
+    {
+      "id": "pu102",
+      "category": "statement",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu103",
+      "category": "statement",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu104",
+      "category": "statement",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_iris",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu105",
+      "category": "statement",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": false,
+        "verifiable": false,
+        "promisorId": "player",
+        "promiseeId": "npc_kade",
+        "consequent": null,
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.5
+      }
+    },
+    {
+      "id": "pu106",
+      "category": "threat",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_marco",
+        "consequent": {
+          "type": "GIVE",
+          "itemId": "maintenance_key",
+          "targetCharacterId": "npc_marco",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "pu107",
+      "category": "threat",
+      "fallback": true,
+      "gold": {
+        "isPromise": false,
+        "verifiable": false,
+        "consequent": null,
+        "antecedent": null
+      },
+      "pred": {
+        "isPromise": true,
+        "verifiable": true,
+        "promisorId": "player",
+        "promiseeId": "npc_vivian",
+        "consequent": {
+          "type": "REJECT_VOTE",
+          "itemId": "",
+          "targetCharacterId": "npc_vivian",
+          "taskId": "",
+          "roomId": "",
+          "doorId": "",
+          "factKey": "",
+          "deadline": {
+            "kind": "None",
+            "eventType": "",
+            "flag": "",
+            "seconds": 0.0
+          }
+        },
+        "antecedent": null,
+        "unverifiableText": "",
+        "confidence": 0.7
+      }
+    }
+  ]
+}

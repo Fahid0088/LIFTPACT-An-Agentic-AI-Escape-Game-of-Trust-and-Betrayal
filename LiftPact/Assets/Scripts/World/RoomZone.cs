@@ -19,6 +19,7 @@ namespace LiftPact.World
 
         public string RoomId => roomId;
         public string DisplayName => displayName;
+        public Vector3 Size => size;
 
         public void Configure(string id, string name, Vector3 boxSize)
         {

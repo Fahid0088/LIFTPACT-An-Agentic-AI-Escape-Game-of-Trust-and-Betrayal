@@ -63,6 +63,23 @@ namespace LiftPact.EditorTools
             EditorUtility.DisplayDialog("LIFTPACT", $"Hotel scene built and saved to\n{ScenePath}\n\nPress Play to test.", "OK");
         }
 
+        /// <summary>The plain greybox, without the art pass (the fallback if art ever gets in the way).</summary>
+        [MenuItem("LiftPact/Build Greybox Hotel Scene (no art)")]
+        public static void BuildGreyboxFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildGreybox();
+        }
+
+        public static void BuildGreybox()
+        {
+            withArt = false;
+            try { Build(); }
+            finally { withArt = true; }
+        }
+
+        private static bool withArt = true;
+
         /// <summary>Entry point for batch mode: Unity.exe -batchmode -executeMethod LiftPact.EditorTools.HotelSceneBuilder.Build -quit</summary>
         public static void Build()
         {
@@ -92,14 +109,17 @@ namespace LiftPact.EditorTools
             BuildRepairStationsAndElevator(items);
             BuildLighting();
             BuildPointsOfInterest();
-            BakeNavMesh();                 // before characters, so they are not baked as obstacles
+            BakeNavMesh();                 // before characters and art, so neither shapes the NavMesh
+            if (withArt) HotelArt.Build(H, matBrass, matDarkWood, matMetal, matFabric, matWood, matPaper, matScreen);
             SpawnNpcs(cast);
             var player = BuildPlayer();
             BuildSystems(player, roundConfig, cast);
 
+            if (withArt) HotelLighting.Prepare();
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
+            if (withArt) HotelLighting.BakeStates(scene, ScenePath);
             Debug.Log($"[LIFTPACT] Built {ScenePath}");
         }
 
@@ -387,7 +407,7 @@ namespace LiftPact.EditorTools
             Powered("Light_Security", new Vector3(11f, 2.8f, 3f), 11f, 11f);
 
             // The damaged lounge only has a flickering lamp, power or not.
-            var lounge = PointLight("Light_Lounge_Flicker", lights, new Vector3(11.5f, 2.6f, -3f), new Color(1f, 0.7f, 0.45f), 10f, 11f);
+            var lounge = PointLight("Light_Lounge_Flicker", lights, new Vector3(11.5f, 2.6f, -3f), new Color(1f, 0.7f, 0.45f), 14f, 11f);
             lounge.gameObject.AddComponent<FlickerLight>();
 
             // Post-processing volume
@@ -554,7 +574,7 @@ namespace LiftPact.EditorTools
             {
                 var text = label.AddComponent<TextMeshPro>();
                 text.text = profile.displayName;
-                text.fontSize = 2.4f;
+                text.fontSize = 1.5f;
                 text.fontStyle = FontStyles.Bold;
                 text.alignment = TextAlignmentOptions.Center;
                 text.color = Color.Lerp(profile.signatureColor, Color.white, 0.35f);
@@ -582,6 +602,7 @@ namespace LiftPact.EditorTools
             }
             root.AddComponent<NpcBody>().Configure(bubble);
             root.AddComponent<NpcBrainDriver>().Configure(gameTheoryConfig);
+            root.AddComponent<NpcEmote>().Configure(emote.transform, bubble);
         }
 
         /// <summary>Imports TextMesh Pro's default font/shaders into Assets once. Returns true if available.</summary>
@@ -660,6 +681,19 @@ namespace LiftPact.EditorTools
             systems.AddComponent<DialogueController>().Configure(theme, dialoguePrefab);
             // Phase 8: the finale (vote, seats, results)
             systems.AddComponent<LiftPact.Finale.FinaleDirector>().Configure(theme);
+            // Phase 9: mood grades, VFX, audio. All of them switch themselves off in experiments.
+            if (withArt)
+            {
+                var mood = MoodAssets.Ensure();
+                systems.AddComponent<MoodDirector>().Configure(mood.blackout, mood.powered, mood.finale, mood.tension);
+                systems.AddComponent<VfxDirector>().Configure(MoodAssets.ParticleMaterial("spark_05", true), MoodAssets.ParticleMaterial("smoke_04", false),
+                                                              MoodAssets.ParticleMaterial("circle_05", true), MoodAssets.ParticleMaterial("star_01", true),
+                                                              MoodAssets.ParticleMaterial("light_01", true));
+                var (library, mixer) = AudioAssets.Ensure();
+                systems.AddComponent<AudioDirector>().Configure(library, mixer);
+                systems.AddComponent<LightmapStateSwitcher>().Configure(HotelLighting.EnsureStates());
+                systems.AddComponent<LightBudget>();
+            }
         }
 
         // ================================================================== asset helpers
@@ -686,6 +720,44 @@ namespace LiftPact.EditorTools
             matCard = Mat("Item_Keycard", new Color(0.2f, 0.45f, 0.9f), 0.6f, emission: new Color(0.05f, 0.15f, 0.4f));
             matFuse = Mat("Item_Fuse", new Color(0.9f, 0.45f, 0.15f), 0.4f, emission: new Color(0.35f, 0.12f, 0.02f));
             matPaper = Mat("Paper", new Color(0.9f, 0.86f, 0.75f), 0.1f, emission: new Color(0.25f, 0.23f, 0.2f));
+            if (withArt) TextureMaterials();
+        }
+
+        /// <summary>Poly Haven surfaces (CC0), tinted to the room accents of 04 §1. UVs are in metres (HotelArt.RetileBoxes).</summary>
+        private static void TextureMaterials()
+        {
+            matWall.SetColor("_BaseColor", new Color(1f, 0.93f, 0.8f));
+            HotelArt.Texture(matWall, "decrepit_wallpaper", 2.2f, 0.5f);
+            HotelArt.Texture(matCarpetLobby, "fabric_pattern_07", 1.6f, 0.8f);
+            matCarpetLobby.SetColor("_BaseColor", new Color(0.46f, 0.12f, 0.12f));
+            HotelArt.Texture(matCarpetLounge, "fabric_pattern_07", 1.3f, 0.8f);
+            matCarpetLounge.SetColor("_BaseColor", new Color(0.5f, 0.3f, 0.62f));
+            matConcrete.SetColor("_BaseColor", new Color(0.95f, 0.95f, 0.92f));
+            HotelArt.Texture(matConcrete, "gravel_concrete_03", 2.4f, 0.7f);
+            matTile.SetColor("_BaseColor", new Color(0.62f, 0.78f, 0.95f));
+            HotelArt.Texture(matTile, "tiled_floor_001", 1.4f, 0.6f);
+            matMetal.SetColor("_BaseColor", new Color(0.82f, 0.85f, 0.88f));
+            matMetal.SetFloat("_Metallic", 0.35f);
+            HotelArt.Texture(matMetal, "metal_plate", 1.4f, 0.7f);
+            // Polished, plain brass: no reflections in a dark corridor means a high metallic value would just read as black.
+            // (Material assets outlive a rebuild, so clear what an earlier look left behind.)
+            matBrass.SetTexture("_BaseMap", null);
+            matBrass.SetTexture("_BumpMap", null);
+            matBrass.DisableKeyword("_NORMALMAP");
+            matBrass.SetTextureScale("_BaseMap", Vector2.one);
+            matBrass.SetColor("_BaseColor", new Color(0.3f, 0.2f, 0.07f));
+            matBrass.SetFloat("_Metallic", 0.35f);
+            matBrass.SetFloat("_Smoothness", 0.45f);
+            matWood.SetColor("_BaseColor", new Color(1f, 0.82f, 0.64f));
+            HotelArt.Texture(matWood, "oak_veneer_01", 1.4f, 0.4f);
+            matDarkWood.SetColor("_BaseColor", new Color(0.5f, 0.32f, 0.24f));
+            HotelArt.Texture(matDarkWood, "oak_veneer_01", 1.2f, 0.4f);
+            matFabric.SetColor("_BaseColor", new Color(0.4f, 0.62f, 0.56f));
+            HotelArt.Texture(matFabric, "fabric_pattern_07", 0.8f, 0.8f);
+            matGenerator.SetColor("_BaseColor", new Color(0.45f, 0.78f, 0.55f));
+            HotelArt.Texture(matGenerator, "metal_plate", 1f, 0.7f);
+            matCeiling.SetColor("_BaseColor", new Color(0.8f, 0.74f, 0.66f));
+            HotelArt.Texture(matCeiling, "gravel_concrete_03", 3f, 0.3f);
         }
 
         private static Material Mat(string name, Color color, float smoothness = 0.2f, float metallic = 0f, Color? emission = null)

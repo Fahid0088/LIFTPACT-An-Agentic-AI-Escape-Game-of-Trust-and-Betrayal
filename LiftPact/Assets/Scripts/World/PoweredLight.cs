@@ -22,6 +22,16 @@ namespace LiftPact.World
             unpoweredIntensity = intensityWhenUnpowered;
         }
 
+#if UNITY_EDITOR
+        /// <summary>Lets the lighting bake see this lamp in either power state.</summary>
+        public void PreviewState(bool powered)
+        {
+            var l = GetComponent<Light>();
+            l.color = powered ? poweredColor : unpoweredColor;
+            l.intensity = powered ? poweredIntensity : unpoweredIntensity;
+        }
+#endif
+
         private void Awake()
         {
             lightSource = GetComponent<Light>();

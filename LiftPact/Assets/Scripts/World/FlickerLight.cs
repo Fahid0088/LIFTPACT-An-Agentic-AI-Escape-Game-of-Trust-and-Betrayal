@@ -6,9 +6,10 @@ namespace LiftPact.World
     [RequireComponent(typeof(Light))]
     public class FlickerLight : MonoBehaviour
     {
-        [SerializeField] private float baseIntensity = 10f;
+        [SerializeField] private float baseIntensity = 14f;
         [SerializeField] private float speed = 7f;
         [SerializeField] private float dropChancePerSecond = 0.35f;
+        [SerializeField] private float dropLevel = 0.45f; // a dip, not a blackout: the room stays readable
 
         private Light lightSource;
         private float dropUntil;
@@ -26,7 +27,7 @@ namespace LiftPact.World
                 dropUntil = Time.time + Random.Range(0.05f, 0.25f);
 
             float noise = Mathf.PerlinNoise(seed, Time.time * speed);
-            lightSource.intensity = Time.time < dropUntil ? baseIntensity * 0.08f : baseIntensity * (0.75f + 0.35f * noise);
+            lightSource.intensity = Time.time < dropUntil ? baseIntensity * dropLevel : baseIntensity * (0.75f + 0.35f * noise);
         }
     }
 }

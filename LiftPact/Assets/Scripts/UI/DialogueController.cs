@@ -889,10 +889,7 @@ namespace LiftPact.UI
         public string Mood()
         {
             if (npc == null) return "";
-            float e = npc.Relationships.Trust(Player).Expectation;
-            float s = npc.Relationships.Suspicion(Player);
-            string mood = s >= 50f ? "suspicious" : e < 0.3f ? "hostile" : e < 0.45f ? "wary" : e < 0.6f ? "neutral" : "warm";
-            return (PendingInitiative != null ? "! " : "") + mood;
+            return (PendingInitiative != null ? "! " : "") + PerceivedMood.Of(npc.Mind, Player);
         }
 
         private static string Role(AgentProfile p) => string.IsNullOrEmpty(p.shortBio) ? p.archetype.ToString() : p.shortBio.Split('.')[0] + ".";

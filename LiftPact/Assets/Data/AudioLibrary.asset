@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1868d3be8c0d2459d15466c5355e38, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.World.AudioLibrary
+  ambienceLobby: {fileID: 8300000, guid: 406fe32a4c7bd314ea7dfa347e2b69f7, type: 3}
+  ambienceGenerator: {fileID: 8300000, guid: 874fc654f5b9f024b8007dc72e829d8a, type: 3}
+  ambienceStorage: {fileID: 8300000, guid: ef2365f8367225f419043b82df4ac023, type: 3}
+  ambienceSecurity: {fileID: 8300000, guid: fc209c19327eee244b5a293f9240a0bb, type: 3}
+  ambienceLounge: {fileID: 8300000, guid: 406fe32a4c7bd314ea7dfa347e2b69f7, type: 3}
+  musicBase: {fileID: 8300000, guid: ef2365f8367225f419043b82df4ac023, type: 3}
+  musicTension: {fileID: 8300000, guid: 486f7dafa218761468c0b79f746d09a9, type: 3}
+  musicFinale: {fileID: 8300000, guid: fc209c19327eee244b5a293f9240a0bb, type: 3}
+  musicPitch: 0.6
+  stepsCarpet:
+  - {fileID: 8300000, guid: d63c5912815774a4d84614faec330c3b, type: 3}
+  - {fileID: 8300000, guid: 580bbc1b7f21e9e448987ba457812742, type: 3}
+  - {fileID: 8300000, guid: 38e5a2a1c184014498cfbbb92c3b1650, type: 3}
+  - {fileID: 8300000, guid: eb254f076447c45448579838da53e75d, type: 3}
+  - {fileID: 8300000, guid: 368639e35b028d9478a09cdb2bb03135, type: 3}
+  stepsConcrete:
+  - {fileID: 8300000, guid: 485a42e442491264b9e950cac182cb6a, type: 3}
+  - {fileID: 8300000, guid: 23cebc562ff9cb04d8439289dd8838f1, type: 3}
+  - {fileID: 8300000, guid: 07f00dc364201974c8845005636d4766, type: 3}
+  - {fileID: 8300000, guid: 0525201c6f518e24cab239ce0ca5ede5, type: 3}
+  - {fileID: 8300000, guid: 4012cc260fae2ef469baa7dfe1d1f5aa, type: 3}
+  stepsWood:
+  - {fileID: 8300000, guid: 9a1f66c5bab72dd42abfd30fcc1b1179, type: 3}
+  - {fileID: 8300000, guid: 45140d208477a0d44843cb04f43f4fc7, type: 3}
+  - {fileID: 8300000, guid: 4ead8ccfa3a5b4047b8c3aa4b357b4a7, type: 3}
+  - {fileID: 8300000, guid: 06437a47b6d2ba541a5ef1a75192ef15, type: 3}
+  - {fileID: 8300000, guid: b0cd6a58449990e429c81e6642b11529, type: 3}
+  doorUnlock: {fileID: 8300000, guid: d889b85ebbf3b7d4c84eb82d70473e12, type: 3}
+  repairDone: {fileID: 8300000, guid: 5183f2f5b421b3943b9b6bd7e8b72dc5, type: 3}
+  pickup: {fileID: 8300000, guid: fabd7cab0d0e5064ba914d20cdbb7113, type: 3}
+  itemGiven: {fileID: 8300000, guid: 77659a204bf90ac40a0b967d003ce379, type: 3}
+  pactSealed: {fileID: 8300000, guid: 6d54549afb42065448873bb86791ebf8, type: 3}
+  betrayalRevealed: {fileID: 8300000, guid: 9606ca8c209073149b2563aaf5c50e96, type: 3}
+  lieExposed: {fileID: 8300000, guid: bdd77592317c05b47b423611c77eba0f, type: 3}
+  voteCard: {fileID: 8300000, guid: 438664130dfa82540af1b38dc21075bf, type: 3}
+  elevatorDing: {fileID: 8300000, guid: 5685736c230a78e4f9f0f659f7511954, type: 3}

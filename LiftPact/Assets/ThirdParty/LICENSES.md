@@ -10,6 +10,20 @@ git-ignored `ThirdPartyDownloads/` folder.
 | Marcellus SC | `Fonts/MarcellusSC-Regular.ttf` (+ `OFL_MarcellusSC.txt`) | Brian J. Bonislawsky (Astigmatic) | Google Fonts | SIL Open Font License 1.1 | 2026-10-28 | 2026-10-30 |
 | Interface Sounds 1.0 | `Audio/UI/click_002.ogg`, `maximize_006.ogg`, `close_001.ogg`, `confirmation_002.ogg`, `error_004.ogg`, `bong_001.ogg` | Kenney (www.kenney.nl) | kenney.nl/assets/interface-sounds | CC0 1.0 | 2026-10-28 | 2026-10-30 |
 | Impact Sounds | `Audio/UI/impactPlate_heavy_000.ogg` (pact stamp) | Kenney (www.kenney.nl) | kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Impact Sounds | `Audio/Impact/` (footsteps on carpet, concrete, wood; soft, wood and metal impacts) | Kenney (www.kenney.nl) | kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Furniture Kit 2.0 | `KenneyFurniture/` (34 FBX + `License.txt`) | Kenney (www.kenney.nl) | kenney.nl/assets/furniture-kit | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Particle Pack | `KenneyParticles/` (16 PNG masks + `License.txt`) | Kenney (www.kenney.nl) | kenney.nl/assets/particle-pack | CC0 1.0 | 2026-10-30 | 2026-10-30 |
+| Sci-fi Sounds | `Audio/SciFi/` (engine, computer, force-field and door loops, metal impact) | Kenney (www.kenney.nl) | kenney.nl/assets/sci-fi-sounds | CC0 1.0 | 2026-10-30 | 2026-10-30 |
+| Music Jingles | `Audio/Jingles/` (STEEL, PIZZI, SAX, HIT subsets) | Kenney (www.kenney.nl) | kenney.nl/assets/music-jingles | CC0 1.0 | 2026-10-30 | 2026-10-30 |
+| Decrepit Wallpaper 1K | `PolyHaven/decrepit_wallpaper_*` | Poly Haven contributors | polyhaven.com/a/decrepit_wallpaper | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Fabric Pattern 07 1K | `PolyHaven/fabric_pattern_07_*` | Poly Haven contributors | polyhaven.com/a/fabric_pattern_07 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Oak Veneer 01 1K | `PolyHaven/oak_veneer_01_*` | Poly Haven contributors | polyhaven.com/a/oak_veneer_01 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Metal Plate 1K | `PolyHaven/metal_plate_*` | Poly Haven contributors | polyhaven.com/a/metal_plate | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Tiled Floor 001 1K | `PolyHaven/tiled_floor_001_*` | Poly Haven contributors | polyhaven.com/a/tiled_floor_001 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
+| Gravel Concrete 03 1K | `PolyHaven/gravel_concrete_03_*` | Poly Haven contributors | polyhaven.com/a/gravel_concrete_03 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
 
 Not used yet: Josefin Sans (only the variable font was downloaded; its default instance is Thin 100, too light for body
 text). Body text uses TextMesh Pro's bundled Liberation Sans until a static Josefin Sans Regular is added.
+
+No character models, animations or music tracks are in the project yet. CC0 needs no credit; the game's credits should
+still thank Kenney and Poly Haven.

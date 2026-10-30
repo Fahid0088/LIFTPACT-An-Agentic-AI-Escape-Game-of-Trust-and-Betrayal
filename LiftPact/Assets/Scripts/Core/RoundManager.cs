@@ -53,6 +53,11 @@ namespace LiftPact.Core
         /// <summary>File-name prefix for this round's side files (setup, memory exports).</summary>
         public string FilePrefix { get; private set; }
 
+        /// <summary>Seconds until the floor seals (normal play), from RoundConfig.</summary>
+        public float RoundSeconds => RoundSecondsOverride ?? (Experiment != null ? Experiment.roundSeconds : config != null ? config.roundSeconds : 720f);
+        /// <summary>Tests: a shorter round.</summary>
+        public static float? RoundSecondsOverride { get; set; }
+
         /// <summary>Seconds since the round started. Used as the timestamp for events and memories.</summary>
         public float GameTime => Time.time - startTime;
 

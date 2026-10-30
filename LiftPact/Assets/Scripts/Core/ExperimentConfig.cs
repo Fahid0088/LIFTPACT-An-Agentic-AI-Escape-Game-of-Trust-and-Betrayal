@@ -36,6 +36,14 @@ namespace LiftPact.Core
         [Tooltip("Non-circularity (01 §3.1): 0 in every experimental condition. Only a labelled sensitivity run changes it.")]
         public float verifiablePromiseBonus = 0f;
 
+        [Header("T2: LLM in the loop (Phase 7)")]
+        [Tooltip("How promises are presented to the LLM: \"verified\" (engine-checked ones are labelled) or \"unverifiable\" (RQ6-T2).")]
+        public string promiseFraming = "verified";
+        [Tooltip("Backend base URL; empty = the BackendConfig asset.")]
+        public string backendUrl = "";
+        [Tooltip("w_llm: utility bonus for the LLM's selected candidate (0 = the LLM's preference carries no weight).")]
+        public float llmCandidateBonus = 0.3f;
+
         [Header("Matrix (batch runner). Empty = just the single values above.")]
         public List<int> seeds = new List<int>();
         public List<Condition> conditions = new List<Condition>();
@@ -101,6 +109,9 @@ namespace LiftPact.Core
             copy.name = asset.name + " (experiment)";
             copy.verifiablePromiseBonus = Current.verifiablePromiseBonus;
             copy.enableSelling = Current.scarcity == Scarcity.High;
+            copy.wLlm = Current.llmCandidateBonus;
+            copy.maxEndorsements = 5;      // scripted players hold many vote pacts; they can honour them all
+            copy.enableInitiative = false; // NPC initiative needs a human player; personas never answer it
             return copy;
         }
 
@@ -149,6 +160,11 @@ namespace LiftPact.Core
                     case "-out": s.outputDir = v; break;
                     case "-runid": s.runId = v; break;
                     case "-vpb": s.verifiablePromiseBonus = float.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "-framestep": s.frameStep = float.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "-llm": s.llmEnabled = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                    case "-framing": s.promiseFraming = v.ToLowerInvariant(); break;
+                    case "-backend": s.backendUrl = v; break;
+                    case "-wllm": s.llmCandidateBonus = float.Parse(v, CultureInfo.InvariantCulture); break;
                     case "-seeds": s.seeds = ParseSeeds(v); break;
                     case "-conditions": s.conditions = v.Split(',').Select(ParseEnum<Condition>).ToList(); break;
                     case "-personas": s.personas = v.Split(',').Select(ParseEnum<PersonaKind>).ToList(); break;

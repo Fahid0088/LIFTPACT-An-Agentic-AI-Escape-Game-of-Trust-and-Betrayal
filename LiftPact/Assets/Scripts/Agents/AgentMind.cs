@@ -30,6 +30,8 @@ namespace LiftPact.Agents
         public SituationKnowledge Situation { get; } = new SituationKnowledge();
         /// <summary>Mechanism implementations for this round (full VOW unless an ablation runs).</summary>
         public AblationProfile Ablations { get; }
+        /// <summary>Read access to claims I may have heard (text and provenance only).</summary>
+        public IClaimLookup Claims => claims;
 
         private readonly AgentPerception perception;
         private readonly IClaimLookup claims;

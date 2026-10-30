@@ -272,6 +272,8 @@ namespace LiftPact.World
         // ------------------------------------------------------------------ flags / repairs
 
         public bool HasFlag(string flag) => flags.Contains(flag);
+        /// <summary>Engine-side phase flags (e.g. the finale opens the vote).</summary>
+        public void SetFlag(string flag) => flags.Add(flag);
 
         public IEnumerable<string> Flags => flags;
 

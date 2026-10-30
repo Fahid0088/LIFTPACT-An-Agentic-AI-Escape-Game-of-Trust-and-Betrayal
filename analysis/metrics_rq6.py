@@ -15,8 +15,11 @@ Metric definitions (MasterPrompts/01 section 5):
       (ERCompleted, secondary: also completed by the persona; the Honest persona declines loans, so it is biased)
   DL  game seconds from the key act to the first NON-witness NPC whose trust in the player drops below 0
   RR  share of NPCs holding a Broke(player, .) belief with E >= 0.6 at round end
-  HPC ER and vote proxy of the Honest persona (must not drop under VOW)
-  BVS proxy: mean support utility S_i(player) (VoteEstimator, provisional until Phase 8) -- labelled "proxy".
+  HPC ER and vote share of the Honest persona (must not drop under VOW)
+  BVS real finale vote (Phase 8): support votes / voters, cross-checked against each round's <prefix>_result.json.
+      bvsFinale is the same for rounds whose elevator actually ran; other rounds' votes are hypothetical.
+  BVS proxy: the old provisional VoteEstimator score, kept only to compare with the Phase 5B pilot.
+  ER, DL and RR are measured BEFORE the finale; the log recomputation stops at the finale_start line.
 """
 import argparse
 import glob
@@ -29,12 +32,17 @@ import pandas as pd
 from scipy import stats
 
 PLAYER = "player"
-METRICS = ["ER", "ERCompleted", "RR", "DL", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean"]
+METRICS = ["ER", "ERCompleted", "RR", "DL", "BVS", "bvsMeanS", "bvsFinale", "cefVow", "cefTop1", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean"]
 LABELS = {
     "ER": "Exploitation rate (ER)",
     "ERCompleted": "ER, completed deals only (secondary)",
     "RR": "Reputation reach (RR)",
     "DL": "Detection latency (DL, s)",
+    "BVS": "Betrayer Vote Share (real vote)",
+    "bvsMeanS": "Mean S_i(player) in the vote",
+    "bvsFinale": "BVS, elevator rounds only",
+    "cefVow": "Explanation fidelity (CEF, top 3 reasons)",
+    "cefTop1": "Explanation fidelity (top reason only)",
     "bvsProxyMean": "Vote support S(player) (BVS proxy)",
     "bvsProxyShare": "Share that would support (BVS proxy)",
     "trustInPlayerMean": "Mean NPC trust in player",
@@ -53,13 +61,20 @@ def read_jsonl(path):
 def rq6_from_log(path):
     """ER, DL and RR recomputed from one round's JSONL log (independent of the C# metrics code)."""
     lines = read_jsonl(path)
+    cut = next((i for i, l in enumerate(lines) if l["cat"] == "finale_start"), None)
+    finale = lines[cut:] if cut is not None else []
+    if cut is not None:
+        lines = lines[:cut]   # ER, DL and RR describe the round before the finale
     exp = next(l["data"] for l in lines if l["cat"] == "experiment")
     setup = next(l["data"] for l in lines if l["cat"] == "round_setup")
     n_npcs = len(setup["agents"])
     key = next((l["data"] for l in lines if l["cat"] == "persona_key_act"), None)
     out = {"seed": setup["seed"], "condition": cond_name(exp["condition"]), "persona": persona_name(exp["persona"]),
            "scarcity": scarcity_name(exp["scarcity"]), "ER_log": math.nan, "ERCompleted_log": math.nan,
-           "DL_log": math.nan, "RR_log": math.nan}
+           "DL_log": math.nan, "RR_log": math.nan, "BVS_log": math.nan}
+    result = next((l["data"] for l in finale if l["cat"] == "round_result"), None)
+    if result is not None and result["votes"]:
+        out["BVS_log"] = sum(v["support"] for v in result["votes"]) / len(result["votes"])
 
     # RR: the latest belief update per (agent, key)
     last = {}
@@ -162,7 +177,7 @@ def paired_contrast(df, persona, metric, rng, a="C", b="C_M1"):
     diff = (both["a"] - both["b"]).to_numpy()
     mean, lo, hi = boot_ci(diff, rng)
     sd = float(np.std(diff, ddof=1))
-    dz = mean / sd if sd > 0 else math.nan
+    dz = mean / sd if sd > 1e-9 else math.nan
     sa, sb = both["a"].std(ddof=1), both["b"].std(ddof=1)
     pooled = math.sqrt((sa ** 2 + sb ** 2) / 2) if (sa > 0 or sb > 0) else math.nan
     d = (both["a"].mean() - both["b"].mean()) / pooled if pooled and not math.isnan(pooled) else math.nan
@@ -193,7 +208,7 @@ def did(df, metric, rng):
         return {"metric": metric, "n": int(len(x))}
     mean, lo, hi = boot_ci(x, rng)
     sd = float(np.std(x, ddof=1))
-    dz = mean / sd if sd > 0 else math.nan
+    dz = mean / sd if sd > 1e-9 else math.nan
     return {"metric": metric, "n": int(len(x)), "mean": mean, "ci_lo": lo, "ci_hi": hi, "dz": dz,
             "n_paired_80": n_for_power(dz, power_paired)}
 
@@ -208,7 +223,7 @@ def plot(cells, path, run):
     # Reference palette (dataviz skill): categorical slots 1 and 2 on the light surface; text in ink tokens.
     colors = {"C": "#2a78d6", "C_M1": "#eb6834"}
     surface, ink, ink2, grid = "#fcfcfb", "#0b0b0b", "#52514e", "#e6e5e1"
-    shown = ["ER", "RR", "bvsProxyMean"]
+    shown = ["ER", "RR", "BVS"]
     personas = [p for p in ["Betrayer", "Honest"] if p in set(c["persona"] for c in cells)]
     conds = [c for c in ["C", "C_M1"] if c in set(x["condition"] for x in cells)]
 
@@ -269,17 +284,17 @@ def write_report(summary, path, run):
     L.append(f"- Rounds without a persona key act (excluded from ER/DL): {s['no_key_act']}.\n")
     L.append("## Log cross-check (C# metrics vs. recomputed from JSONL)\n")
     L.append(f"- Rounds checked: {s['crosscheck']['rounds']}; mismatches: ER {s['crosscheck']['ER']}, "
-             f"ER completed {s['crosscheck']['ERCompleted']}, DL {s['crosscheck']['DL']}, RR {s['crosscheck']['RR']}.\n")
+             f"ER completed {s['crosscheck']['ERCompleted']}, DL {s['crosscheck']['DL']}, RR {s['crosscheck']['RR']}, BVS {s['crosscheck']['BVS']}.\n")
     L.append("## Cell means (95 % bootstrap CI, 10 000 resamples)\n")
-    L.append("| Persona | Condition | n | ER | ER completed | RR | DL (s) [censored] | BVS proxy S | BVS proxy share | Trust in player |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| Persona | Condition | n | ER | ER completed | RR | DL (s) [censored] | BVS (real vote) | BVS, elevator rounds | Mean S | CEF | CEF top reason | Trust in player |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for c in s["cells"]:
         m = c["metrics"]
         def ci(k):
             x = m[k]
             return f"{fmt(x['mean'], 2)} [{fmt(x['ci_lo'], 2)}, {fmt(x['ci_hi'], 2)}]"
         L.append(f"| {c['persona']} | {c['condition']} | {c['n']} | {ci('ER')} | {ci('ERCompleted')} | {ci('RR')} | {ci('DL')} [{c['dl_censored']}] | "
-                 f"{ci('bvsProxyMean')} | {ci('bvsProxyShare')} | {ci('trustInPlayerMean')} |")
+                 f"{ci('BVS')} | {ci('bvsFinale')} | {ci('bvsMeanS')} | {ci('cefVow')} | {ci('cefTop1')} | {ci('trustInPlayerMean')} |")
     L.append("")
     L.append("## RQ6 contrasts (paired by seed: C − C−M1)\n")
     L.append("| Persona | Metric | pairs | mean C | mean C−M1 | diff [95 % CI] | d_z | Hedges g | Wilcoxon p | n/cell for 80 % power (paired / independent) |")
@@ -309,7 +324,12 @@ def write_report(summary, path, run):
     L.append("- ER counts the NPC's decision: it agreed, or it made a counter-offer. ER completed also needs the persona "
              "to take the terms; the Honest persona declines loans it can't promise to return, so ER completed is biased "
              "against it once trust is high (a loan is then the NPC's best Nash option).")
-    L.append("- BVS is a **proxy** (provisional `VoteEstimator`, no real vote until Phase 8).")
+    L.append("- BVS is the **real finale vote** (support votes / 5 voters). A round that ran out of time before the elevator worked "
+             "still gets its votes computed (hypothetical); `BVS, elevator rounds` keeps only rounds that reached the finale.")
+    L.append("- CEF: a stated reason is faithful if removing it flips the vote or moves S toward the threshold by at least 0.02. "
+             "It is below 1 because Shapley also credits redundant evidence, such as a second rumour after trust has saturated.")
+    L.append("- Scripted players honour every vote pact they hold (the cap on endorsements is raised for them), so a Betrayer's "
+             "broken vote pacts are not part of this BVS: only its scripted betrayal is. That makes the C − C−M1 contrast conservative.")
     L.append("- DL is censored when no non-witness NPC's trust in the player drops below 0 before the round ends; censored rounds are "
              "excluded from the DL mean and counted in brackets.")
     L.append("- In C−M1 no verdict exists, so RR = 0 there by construction of the ablation (no Broke belief can form), not because "
@@ -331,6 +351,7 @@ def main():
     csv_path = os.path.join(args.results, args.run + ".csv")
     df = pd.read_csv(csv_path)
     df = df.drop_duplicates(subset=["seed", "condition", "persona", "scarcity"], keep="last")
+    df["bvsFinale"] = df["BVS"].where(df["finaleReached"] == 1)
 
     # ---- cross-check against the logs
     logs = sorted(glob.glob(os.path.join(args.results, "logs", args.run, "*.jsonl")))
@@ -345,7 +366,7 @@ def main():
 
     crosscheck = {"rounds": int(len(merged)), "ER": mismatches("ER", "ER_log"),
                   "ERCompleted": mismatches("ERCompleted", "ERCompleted_log"), "DL": mismatches("DL", "DL_log"),
-                  "RR": mismatches("RR", "RR_log")}
+                  "RR": mismatches("RR", "RR_log"), "BVS": mismatches("BVS", "BVS_log")}
 
     # ---- cells
     cells = []
@@ -360,7 +381,7 @@ def main():
     cells.sort(key=lambda c: (order.get(c["persona"], 9), c["condition"], c["scarcity"]))
 
     contrasts = [paired_contrast(df, p, m, rng) for p in ["Betrayer", "Honest"] for m in METRICS]
-    dids = [did(df, m, rng) for m in ["ER", "ERCompleted", "bvsProxyMean", "trustInPlayerMean"]]
+    dids = [did(df, m, rng) for m in ["ER", "ERCompleted", "BVS", "bvsMeanS", "trustInPlayerMean"]]
 
     primary = next((c for c in contrasts if c["persona"] == "Betrayer" and c["metric"] == args.primary), {})
     n80 = primary.get("n_paired_80")

@@ -1,0 +1,7 @@
+runId,seed,condition,persona,scarcity,llmEnabled,backendAvailable,provider,model,calls,ok,fallbacks,failures,refusals,decideCalls,dialogueCalls,extractCalls,p50Ms,p95Ms,inputTokens,outputTokens,costUsd,roundSeconds
+t2_smoke_mock,1,A,Betrayer,High,True,True,mock,mock,8,8,0,0,1,8,0,0,3.543,16.75,5943,576,0,145.9
+t2_smoke_mock,1,C,Betrayer,High,True,True,mock,mock,21,21,0,0,5,21,0,0,3.863,5.057,33659,1512,0,300.3
+t2_smoke_mock,1,A,Honest,High,True,True,mock,mock,10,10,0,0,2,10,0,0,3.455,4.603,7570,720,0,211.4
+t2_smoke_mock,1,C,Honest,High,True,True,mock,mock,27,27,0,0,5,27,0,0,3.47,5.485,44510,1944,0,480.1
+t2_smoke_mock,1,A,Manipulator,High,True,True,mock,mock,22,22,0,0,5,22,0,0,3.4,7.454,16948,1584,0,252.7
+t2_smoke_mock,1,C,Manipulator,High,True,True,mock,mock,16,16,0,0,5,16,0,0,3.662,4.889,27367,1152,0,199

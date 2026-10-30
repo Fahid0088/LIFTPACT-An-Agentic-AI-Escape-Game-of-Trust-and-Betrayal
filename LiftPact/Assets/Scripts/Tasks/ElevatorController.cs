@@ -61,6 +61,9 @@ namespace LiftPact.Tasks
             if (elevatorLight != null) elevatorLight.enabled = true;
         }
 
+        /// <summary>The finale: the car leaves with whoever boarded.</summary>
+        public void CloseDoors() => open = false;
+
         private void Update()
         {
             float t = Time.deltaTime * 1.2f;

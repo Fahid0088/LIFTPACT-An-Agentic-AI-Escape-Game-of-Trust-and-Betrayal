@@ -1,0 +1,33 @@
+{
+  "extraction": {
+    "claims": [
+      {
+        "subject": "npc_kade",
+        "predicate": "IsSaboteur",
+        "object": "",
+        "toCharacterId": ""
+      },
+      {
+        "subject": "npc_iris",
+        "predicate": "Holds",
+        "object": "security_keycard",
+        "toCharacterId": ""
+      }
+    ]
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/claim/extract",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 177,
+    "outputTokens": 45,
+    "costUsd": 0.0
+  }
+}

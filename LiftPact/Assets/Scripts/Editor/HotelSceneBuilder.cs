@@ -652,9 +652,14 @@ namespace LiftPact.EditorTools
             systems.AddComponent<WorldDebugPanel>();
             systems.AddComponent<AgentInspector>();
             systems.AddComponent<TellDebugMenu>();
-            systems.AddComponent<PactMenu>();
+            systems.AddComponent<PactMenu>();          // research mode only (F10)
             systems.AddComponent<PactLedgerPanel>();
-            systems.AddComponent<NpcActionMenu>();
+            // Phase 7: LLM backend client + themed dialogue (replaces the E give/ask menu)
+            var (theme, dialoguePrefab, backend) = DialogueUiBuilder.EnsureAssets();
+            systems.AddComponent<LiftPact.Networking.LlmService>().Configure(backend);
+            systems.AddComponent<DialogueController>().Configure(theme, dialoguePrefab);
+            // Phase 8: the finale (vote, seats, results)
+            systems.AddComponent<LiftPact.Finale.FinaleDirector>().Configure(theme);
         }
 
         // ================================================================== asset helpers

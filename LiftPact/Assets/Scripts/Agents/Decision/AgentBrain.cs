@@ -18,6 +18,9 @@ namespace LiftPact.Agents.Decision
         public float utility, probability;
         public List<UtilityTerm> terms = new List<UtilityTerm>();
         public List<string> plan = new List<string>();
+        /// <summary>"offline" (CandidateGenerator), "llm" (proposed by the LLM only) or "both".</summary>
+        public string source = "offline";
+        public string llmActionId, llmRationale;
     }
 
     [Serializable]
@@ -50,13 +53,29 @@ namespace LiftPact.Agents.Decision
         public string action;
         public List<StepRecord> steps = new List<StepRecord>();
         public string summary;
+
+        // ---- hybrid decision (Phase 7): the LLM proposed, the policy selected ----
+        public bool llmRequested;          // an LLM call was made for this decision
+        public bool llmUsed;               // its candidates were merged
+        public bool fallbackUsed;          // the call failed: offline brain only
+        public string fallbackReason;
+        public string llmRequestId, llmProvider, llmModel, llmValidation;
+        public float llmLatencyMs, llmCostUsd;
+        public int llmInputTokens, llmOutputTokens;
+        public string llmSelectedActionId, llmShortReason, llmSpoken, llmVoteRationale;
+        /// <summary>Did the policy pick the candidate the LLM selected?</summary>
+        public bool choseLlmSelection;
+        public string conversationPartner;
     }
 
     /// <summary>
-    /// The offline agent loop (no LLM):
+    /// The agent loop:
     ///   trigger → retrieve memories → refresh beliefs/situation → generate candidates → utility → quantal choice
     ///   → tool request → engine validates → execute → (MoveTo / Wait run over time) → next step → replan on failure.
-    /// Phase 7 lets an LLM add candidates and dialogue; selection and validation stay here.
+    /// Hybrid (Phase 7): on SOCIAL triggers (conversation, betrayal news, an important claim, pre-vote) and when the
+    /// budget allows, an ILlmAdvisor proposes candidates and words. They are merged with the offline candidates,
+    /// re-scored by the same utility model (+ a small w_llm bonus), sampled by QRE and validated by the engine.
+    /// A failed or late call means the offline brain decides alone (fallbackUsed).
     /// </summary>
     public class AgentBrain : IAgentResponder
     {
@@ -66,6 +85,17 @@ namespace LiftPact.Agents.Decision
         public int DecisionCount { get; private set; }
         public float FirstDecisionAt { get; private set; } = -1f;
         public string CurrentPlanLabel { get; private set; } = "idle";
+
+        /// <summary>LLM advisor (set by Networking/LlmService); null = offline brain only.</summary>
+        public ILlmAdvisor Advisor { get; set; }
+        /// <summary>The character this agent is talking to in a dialogue (it doesn't walk away meanwhile), or null.</summary>
+        public string ConversationPartner { get; set; }
+        /// <summary>Waiting for an LLM answer (the NPC stands and "thinks").</summary>
+        public bool AwaitingLlm => waiting != null;
+        public float LastPromiseGain { get; private set; }
+
+        private LlmDecisionRequest waiting;
+        private float waitingSince;
 
         private readonly ToolContext ctx;
         private readonly IAgentBody body;
@@ -110,7 +140,13 @@ namespace LiftPact.Agents.Decision
         /// <summary>Something meaningful happened: decide again at the next tick (debounced).</summary>
         public void Notify(string trigger)
         {
-            if (pendingTrigger == null) pendingTrigger = trigger;
+            if (pendingTrigger == null) { pendingTrigger = trigger; return; }
+            // With an LLM advisor, a more important social trigger (betrayal news > an important claim) replaces a
+            // pending routine one, so the call goes to the moment that matters. Offline (T1) keeps the first trigger.
+            if (Advisor == null) return;
+            var incoming = SocialPriority(trigger);
+            var pending = SocialPriority(pendingTrigger);
+            if (incoming != null && (pending == null || incoming.Value < pending.Value)) pendingTrigger = trigger;
         }
 
         /// <summary>Called every tickInterval by the Unity driver (or by tests).</summary>
@@ -134,13 +170,23 @@ namespace LiftPact.Agents.Decision
                 else if (current.tool == AgentTool.Wait && now - stepStarted >= current.seconds) StepDone();
             }
 
+            if (waiting != null)
+            {
+                // The advisor always answers, but a slow answer must not freeze the NPC (game clock guard).
+                if (now - waitingSince <= Mathf.Max(Cfg.llmMaxWaitSeconds, Advisor != null ? Advisor.MaxWaitSeconds : 0f)) return;
+                var late = waiting;
+                waiting = null;
+                Decide(late.trigger, false, null, LlmAdvice.Failed("no answer in time (game clock)"), late);
+                return;
+            }
+
             bool idleish = current == null || (current.tool == AgentTool.Wait && current.text != "work");
             // Triggers don't interrupt a walk or a repair in progress; they are handled once the agent is free.
             if (pendingTrigger != null && idleish && now - lastDecision >= Cfg.minDecisionInterval)
             {
                 string t = pendingTrigger;
                 pendingTrigger = null;
-                Decide(t, false, null);
+                if (!TryAskLlm(t, SocialPriority(t))) Decide(t, false, null);
             }
             else if (current == null && now - lastDecision >= Cfg.minDecisionInterval) Decide("plan complete", false, null);
             else if (idleish && now - lastDecision >= Cfg.idleDecisionInterval) Decide("timer", false, null);
@@ -148,7 +194,82 @@ namespace LiftPact.Agents.Decision
 
         // ================================================================== deciding
 
-        public DecisionRecord Decide(string trigger, bool replanning, ToolResult lastFailure)
+        /// <summary>
+        /// Social triggers are worth an LLM call (MasterPrompts PHASE_07 §2.3); everything else stays offline.
+        /// Trigger texts come from NpcBrainDriver ("betrayal news: …", "important claim: …") and the dialogue.
+        /// </summary>
+        public static LlmPriority? SocialPriority(string trigger)
+        {
+            if (string.IsNullOrEmpty(trigger)) return null;
+            if (trigger.StartsWith("conversation")) return LlmPriority.Conversation;
+            if (trigger.StartsWith("betrayal news") || trigger.StartsWith("pre-vote")) return LlmPriority.Betrayal;
+            if (trigger.StartsWith("important claim")) return LlmPriority.Routine;
+            return null;
+        }
+
+        /// <summary>
+        /// Starts an LLM-assisted decision. False = no call (no advisor, not a social trigger, or the budget said no):
+        /// the caller decides offline at once.
+        /// </summary>
+        private bool TryAskLlm(string trigger, LlmPriority? priority)
+        {
+            if (Advisor == null || priority == null) return false;
+            var request = new LlmDecisionRequest
+            {
+                agentId = Self, trigger = trigger, priority = priority.Value, conversationPartner = ConversationPartner,
+                requestedAt = Now,
+                legalActions = Executor.Validator.LegalActions()
+                                       .Where(a => ConversationPartner == null || (a.tool != AgentTool.MoveTo && a.tool != AgentTool.Wait)).ToList(),
+            };
+            request.retrievedMemoryIds = Retrieve(trigger, ctx.world.GetCharacterRoom(Self), PeopleHere()).items.Select(r => r.memoryId).ToList();
+            waiting = request;
+            waitingSince = Now;
+            lastDecision = Now;
+            if (!Advisor.RequestDecision(request, advice => OnAdvice(request, advice)))
+            {
+                if (waiting == request) waiting = null;
+                return false;
+            }
+            // While it thinks the NPC keeps its idle life (a slow model must not freeze the hotel); in a dialogue it stays put.
+            if (waiting == request && current == null) { CurrentPlanLabel = "thinking…"; body.SetIdleRoutine(ConversationPartner == null); }
+            return true;
+        }
+
+        private void OnAdvice(LlmDecisionRequest request, LlmAdvice advice)
+        {
+            if (waiting != request) return; // stale (the game-clock guard already decided offline)
+            waiting = null;
+            Decide(request.trigger, false, null, advice ?? LlmAdvice.Failed("no advice"), request);
+        }
+
+        /// <summary>
+        /// A decision inside a dialogue (the driver is paused): LLM-assisted when the budget allows, else offline now.
+        /// Walking away is not an option while talking; instant actions (give, share, accept…) are.
+        /// </summary>
+        public void DecideInConversation(string trigger)
+        {
+            if (waiting != null) return;
+            if (!TryAskLlm(trigger, LlmPriority.Conversation)) Decide(trigger, false, null);
+        }
+
+        private List<string> PeopleHere()
+        {
+            string room = ctx.world.GetCharacterRoom(Self);
+            return room != null ? ctx.world.GetCharactersInRoom(room) : new List<string>();
+        }
+
+        private RetrievalResult Retrieve(string trigger, string room, List<string> people)
+        {
+            var query = new MemoryQuery { purpose = "decision: " + trigger };
+            foreach (var p in people.Where(p => p != Self)) query.tags.Add(MemoryTags.Char(p));
+            foreach (var i in ctx.world.GetItemsHeldBy(Self)) query.tags.Add(MemoryTags.Item(i.itemId));
+            if (room != null) query.tags.Add(MemoryTags.Room(room));
+            return Mind.Retriever.Retrieve(query);
+        }
+
+        public DecisionRecord Decide(string trigger, bool replanning, ToolResult lastFailure) => Decide(trigger, replanning, lastFailure, null, null);
+
+        public DecisionRecord Decide(string trigger, bool replanning, ToolResult lastFailure, LlmAdvice advice, LlmDecisionRequest llmRequest)
         {
             float now = Now;
             lastDecision = now;
@@ -156,15 +277,10 @@ namespace LiftPact.Agents.Decision
             if (FirstDecisionAt < 0f) FirstDecisionAt = now;
 
             string room = ctx.world.GetCharacterRoom(Self);
-            var people = room != null ? ctx.world.GetCharactersInRoom(room) : new List<string>();
+            var people = PeopleHere();
             Mind.ObserveRoom(room, ctx.world.AllItems.Where(i => i.holderId == null && i.installedIn == null && i.roomId == room), people);
             Mind.RefreshFromBeliefs();
-
-            var query = new MemoryQuery { purpose = "decision: " + trigger };
-            foreach (var p in people.Where(p => p != Self)) query.tags.Add(MemoryTags.Char(p));
-            foreach (var i in ctx.world.GetItemsHeldBy(Self)) query.tags.Add(MemoryTags.Item(i.itemId));
-            if (room != null) query.tags.Add(MemoryTags.Room(room));
-            var retrieved = Mind.Retriever.Retrieve(query);
+            var retrieved = Retrieve(trigger, room, people);
 
             var dc = new DecisionContext
             {
@@ -172,6 +288,10 @@ namespace LiftPact.Agents.Decision
                 now = now, sabotageActive = SabotageActive, trigger = trigger, rng = rng
             };
             var candidates = CandidateGenerator.Generate(dc);
+            if (ConversationPartner != null) AdaptForConversation(dc, candidates);
+            bool llmUsed = advice != null && advice.ok;
+            if (llmUsed) LlmMerge.Merge(dc, candidates, advice, llmRequest);
+
             var probs = QuantalSelector.Probabilities(candidates.Select(x => x.utility).ToList(), Mind.State.Profile.rationalityLambda);
             for (int i = 0; i < candidates.Count; i++) candidates[i].probability = probs[i];
             int chosen = candidates.Count == 0 ? -1 : QuantalSelector.Sample(probs, rng);
@@ -179,14 +299,17 @@ namespace LiftPact.Agents.Decision
             record = new DecisionRecord
             {
                 index = DecisionCount, gameTime = now, agentId = Self, trigger = trigger, replanning = replanning,
-                retrievedMemoryIds = retrieved.items.Select(r => r.memoryId).ToList(), chosen = chosen,
+                retrievedMemoryIds = (llmRequest != null ? llmRequest.retrievedMemoryIds : retrieved.items.Select(r => r.memoryId)).ToList(),
+                chosen = chosen, conversationPartner = ConversationPartner,
             };
             foreach (var cand in candidates)
                 record.candidates.Add(new CandidateRecord
                 {
                     label = cand.label, intent = cand.intent, utility = cand.utility, probability = cand.probability,
-                    terms = cand.terms.ToList(), plan = cand.plan.Select(s => s.Describe(ctx.world)).ToList()
+                    terms = cand.terms.ToList(), plan = cand.plan.Select(s => s.Describe(ctx.world)).ToList(),
+                    source = cand.source, llmActionId = cand.llmActionId, llmRationale = cand.llmRationale
                 });
+            if (llmRequest != null) FillLlmFields(record, advice, llmUsed);
 
             Candidate pick = chosen >= 0 ? candidates[chosen] : null;
             record.chosenLabel = pick?.label ?? "(nothing)";
@@ -194,6 +317,7 @@ namespace LiftPact.Agents.Decision
             record.announced = pick?.announce;
             record.action = pick != null && pick.plan.Count > 0 ? string.Join(" → ", pick.plan.Select(s => s.Describe(ctx.world))) : "-";
             record.summary = Summarise(trigger, replanning, lastFailure, pick);
+            record.choseLlmSelection = llmUsed && pick != null && pick.llmActionId != null && pick.llmActionId == advice.selectedActionId;
             Mind.State.CurrentGoal = new AgentGoal { type = GoalType.Explore, targetId = pick?.label };
             Mind.State.CurrentPlan.Clear();
             if (pick != null)
@@ -207,10 +331,67 @@ namespace LiftPact.Agents.Decision
             stepIndex = 0;
             current = null;
             CurrentPlanLabel = pick?.label ?? "idle";
-            body.SetIdleRoutine(pick == null || (plan.Count == 1 && plan[0].tool == AgentTool.Wait && plan[0].text == "wander"));
+            body.SetIdleRoutine(ConversationPartner == null && (pick == null || (plan.Count == 1 && plan[0].tool == AgentTool.Wait && plan[0].text == "wander")));
+            // The LLM's words go with the LLM's choice only (outside dialogue; there the dialogue reply speaks).
+            // Speech is a validated tool too; if it is refused (cooldown) the plan still runs.
+            if (record.choseLlmSelection && ConversationPartner == null && !string.IsNullOrWhiteSpace(advice.spokenDialogue) &&
+                (plan.Count == 0 || plan[0].tool != AgentTool.Speak))
+            {
+                var speech = new AgentActionRequest { agentId = Self, tool = AgentTool.Speak, text = advice.spokenDialogue.Trim(), source = ActionSource.LLM, intent = pick.intent };
+                var said = Executor.Execute(speech);
+                record.steps.Add(new StepRecord { request = speech.Describe(ctx.world), ok = said.ok, failure = said.failure.ToString(), reason = said.reason });
+                if (said.ok) record.llmSpoken = speech.text;
+            }
             StartNextStep();
             ctx.logger?.Log("decision", record);
+            if (llmRequest != null) Advisor?.ReportOutcome(llmRequest, advice, record);
             return record;
+        }
+
+        private static void FillLlmFields(DecisionRecord r, LlmAdvice a, bool used)
+        {
+            r.llmRequested = true;
+            r.llmUsed = used;
+            r.fallbackUsed = !used;
+            if (a == null) { r.fallbackReason = "no advice"; return; }
+            r.fallbackReason = used ? null : a.fallbackReason;
+            r.llmRequestId = a.requestId;
+            r.llmProvider = a.provider;
+            r.llmModel = a.model;
+            r.llmValidation = a.validation;
+            r.llmLatencyMs = a.latencyMs;
+            r.llmCostUsd = a.costUsd;
+            r.llmInputTokens = a.inputTokens;
+            r.llmOutputTokens = a.outputTokens;
+            r.llmSelectedActionId = a.selectedActionId;
+            r.llmShortReason = a.shortDecisionReason;
+            r.llmVoteRationale = a.voteRationale;
+        }
+
+        /// <summary>
+        /// In a dialogue the agent stays put: a leading walk to the conversation partner is dropped (already here),
+        /// plans that start by walking elsewhere (or wandering) are removed, and "keep talking" is always an option.
+        /// </summary>
+        private void AdaptForConversation(DecisionContext c, List<Candidate> candidates)
+        {
+            string partner = ConversationPartner;
+            foreach (var cand in candidates)
+                while (cand.plan.Count > 1 && cand.plan[0].tool == AgentTool.MoveTo && cand.plan[0].roomId == null && cand.plan[0].targetId == partner)
+                    cand.plan.RemoveAt(0);
+            candidates.RemoveAll(cand => cand.plan.Count == 0 || cand.plan[0].tool == AgentTool.MoveTo ||
+                                         (cand.plan[0].tool == AgentTool.Wait && cand.plan[0].text != "talk") ||
+                                         !c.validator.Validate(WithSelf(cand.plan[0]), out _, out _));
+            var talk = new Candidate { label = "Keep talking", intent = "talk", plan = { new AgentActionRequest { agentId = Self, tool = AgentTool.Wait, seconds = 3f, text = "talk" } } };
+            talk.effects.baseline = Cfg.waitBaseline + 0.05f;
+            talk.effects.relationship = 0.05f * Mind.Relationships.Trust(partner).Expectation;
+            talk.utility = UtilityModel.Score(talk.effects, Mind.State.Profile, Cfg, SabotageActive, talk.terms);
+            candidates.Add(talk);
+        }
+
+        private AgentActionRequest WithSelf(AgentActionRequest r)
+        {
+            r.agentId = Self;
+            return r;
         }
 
         private void StartNextStep()
@@ -225,6 +406,8 @@ namespace LiftPact.Agents.Decision
                     reason = result.reason, detail = result.detail
                 });
                 if (!result.ok) { StepFailed(result, step); return; }
+                if (step.tool == AgentTool.ShareInformation && step.claim != null && step.targetId == CharacterIdentity.PlayerId)
+                    Mind.Beliefs.Get(step.claim.Key)?.sharedWith.Add(step.targetId); // don't warn twice
                 if (result.detail != null && (result.detail.StartsWith("refused") || result.detail.StartsWith("counter-offer declined")))
                 {
                     current = null;
@@ -331,7 +514,28 @@ namespace LiftPact.Agents.Decision
             return response;
         }
 
-        public bool RespondToPromise(PromiseRecord promise, out string reason) => Mind.ConsiderPromise(promise, out reason);
+        /// <summary>
+        /// Should I accept this pact? First the Phase-4 trust gate (I don't take promises from people I distrust or
+        /// suspect), then utility (Phase 7): what the promise is worth to me × how likely it is kept, minus what I must
+        /// do first if it is conditional. Verifiability adds nothing in experiments (verifiablePromiseBonus = 0).
+        /// </summary>
+        public bool RespondToPromise(PromiseRecord promise, out string reason)
+        {
+            LastPromiseGain = 0f;
+            if (!Mind.ConsiderPromise(promise, out reason)) return false;
+            float gain = LastPromiseGain = DealEvaluator.PromiseGain(Mind, promise, ctx, SabotageActive);
+            Notify("promise offered by " + promise.promisorId);
+            if (gain <= Cfg.dealMinGain) { reason = $"not worth it to me ({gain:+0.00;-0.00})"; return false; }
+            reason = $"accepted ({gain:+0.00;-0.00})";
+            return true;
+        }
+
+        /// <summary>Would I offer this pact myself (an LLM line proposed it)? The policy has the last word.</summary>
+        public bool WouldPropose(CommitmentTerm consequent, CommitmentTerm antecedent, string promiseeId, out float gain)
+        {
+            gain = DealEvaluator.PromisorGain(Mind, consequent, antecedent, promiseeId, ctx, SabotageActive);
+            return gain > -Cfg.dealMinGain;
+        }
 
         // ================================================================== debug
 

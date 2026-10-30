@@ -1,0 +1,21 @@
+{
+  "probe": {
+    "answer": "unknown",
+    "confidence": 0.5
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/agent/probe",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 540,
+    "outputTokens": 9,
+    "costUsd": 0.0
+  }
+}

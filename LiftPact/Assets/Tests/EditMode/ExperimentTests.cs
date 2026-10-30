@@ -115,7 +115,7 @@ namespace LiftPact.Tests
         public void ResultsCsv_HasTheExpectedColumns_AndResumesByCell()
         {
             Assert.AreEqual(RoundMetrics.Columns.Length, new RoundMetrics().Values().Length);
-            foreach (var col in new[] { "runId", "seed", "condition", "scarcity", "persona", "setupHash", "ER", "DL", "RR", "bvsProxyMean", "npcTrades", "npcSales", "MSR" })
+            foreach (var col in new[] { "runId", "seed", "condition", "scarcity", "persona", "setupHash", "ER", "DL", "RR", "BVS", "bvsMeanS", "finaleReached", "cefVow", "bvsProxyMean", "npcTrades", "npcSales", "MSR" })
                 CollectionAssert.Contains(RoundMetrics.Columns, col);
 
             string path = Path.Combine(Path.GetTempPath(), "liftpact_test_" + System.Guid.NewGuid().ToString("N") + ".csv");

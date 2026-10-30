@@ -1,0 +1,463 @@
+{
+  "promptVersion": "p6.2.0",
+  "models": [
+    {
+      "name": "AgentContext",
+      "fields": [
+        "agentId",
+        "beliefs",
+        "condition",
+        "currentGoal",
+        "gameTime",
+        "inventory",
+        "isSaboteur",
+        "legalActions",
+        "memories",
+        "modelTier",
+        "observation",
+        "privateObjective",
+        "profile",
+        "promiseFraming",
+        "promises",
+        "recentDialogue",
+        "relationships",
+        "room",
+        "runId",
+        "runKind",
+        "sessionId"
+      ],
+      "required": [
+        "agentId",
+        "legalActions",
+        "profile",
+        "sessionId"
+      ]
+    },
+    {
+      "name": "AgentDecision",
+      "fields": [
+        "candidateActions",
+        "claimsMade",
+        "confidence",
+        "internalIntent",
+        "promiseProposals",
+        "selectedActionId",
+        "shortDecisionReason",
+        "spokenDialogue",
+        "voteRationale"
+      ],
+      "required": [
+        "candidateActions",
+        "confidence",
+        "internalIntent",
+        "selectedActionId",
+        "shortDecisionReason"
+      ]
+    },
+    {
+      "name": "BeliefView",
+      "fields": [
+        "expectation",
+        "object",
+        "predicate",
+        "provenance",
+        "subject",
+        "uncertainty"
+      ],
+      "required": [
+        "expectation",
+        "predicate",
+        "subject"
+      ]
+    },
+    {
+      "name": "CallMeta",
+      "fields": [
+        "cached",
+        "costUsd",
+        "endpoint",
+        "fallback",
+        "fallbackReason",
+        "inputTokens",
+        "latencyMs",
+        "model",
+        "outputTokens",
+        "promptVersion",
+        "provider",
+        "requestId",
+        "validation"
+      ],
+      "required": [
+        "endpoint",
+        "fallback",
+        "model",
+        "promptVersion",
+        "provider",
+        "requestId",
+        "validation"
+      ]
+    },
+    {
+      "name": "CandidateOut",
+      "fields": [
+        "legalActionId",
+        "rationale"
+      ],
+      "required": [
+        "legalActionId",
+        "rationale"
+      ]
+    },
+    {
+      "name": "ClaimExtraction",
+      "fields": [
+        "claims"
+      ],
+      "required": []
+    },
+    {
+      "name": "ClaimTriple",
+      "fields": [
+        "object",
+        "predicate",
+        "subject",
+        "toCharacterId"
+      ],
+      "required": [
+        "predicate",
+        "subject"
+      ]
+    },
+    {
+      "name": "CommitmentTermOut",
+      "fields": [
+        "deadline",
+        "doorId",
+        "factKey",
+        "itemId",
+        "roomId",
+        "targetCharacterId",
+        "taskId",
+        "type"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "name": "DeadlineOut",
+      "fields": [
+        "eventType",
+        "flag",
+        "kind",
+        "seconds"
+      ],
+      "required": []
+    },
+    {
+      "name": "DecideResponse",
+      "fields": [
+        "decision",
+        "meta"
+      ],
+      "required": [
+        "decision",
+        "meta"
+      ]
+    },
+    {
+      "name": "DialogueLine",
+      "fields": [
+        "speakerId",
+        "speakerName",
+        "text"
+      ],
+      "required": [
+        "speakerId",
+        "text"
+      ]
+    },
+    {
+      "name": "DialogueRequest",
+      "fields": [
+        "context",
+        "playerUtterance"
+      ],
+      "required": [
+        "context",
+        "playerUtterance"
+      ]
+    },
+    {
+      "name": "DialogueResponse",
+      "fields": [
+        "meta",
+        "turn"
+      ],
+      "required": [
+        "meta",
+        "turn"
+      ]
+    },
+    {
+      "name": "DialogueTurnOut",
+      "fields": [
+        "claimsMade",
+        "internalIntent",
+        "promiseProposals",
+        "reply"
+      ],
+      "required": [
+        "internalIntent",
+        "reply"
+      ]
+    },
+    {
+      "name": "ExtractClaimRequest",
+      "fields": [
+        "knownCharacters",
+        "knownItems",
+        "listenerId",
+        "runId",
+        "runKind",
+        "sessionId",
+        "speakerId",
+        "utterance"
+      ],
+      "required": [
+        "sessionId",
+        "speakerId",
+        "utterance"
+      ]
+    },
+    {
+      "name": "ExtractClaimResponse",
+      "fields": [
+        "extraction",
+        "meta"
+      ],
+      "required": [
+        "extraction",
+        "meta"
+      ]
+    },
+    {
+      "name": "ExtractPromiseRequest",
+      "fields": [
+        "knownCharacters",
+        "knownDoors",
+        "knownItems",
+        "knownRooms",
+        "knownTasks",
+        "listenerId",
+        "runId",
+        "runKind",
+        "sessionId",
+        "speakerId",
+        "utterance"
+      ],
+      "required": [
+        "listenerId",
+        "sessionId",
+        "speakerId",
+        "utterance"
+      ]
+    },
+    {
+      "name": "ExtractPromiseResponse",
+      "fields": [
+        "extraction",
+        "meta"
+      ],
+      "required": [
+        "extraction",
+        "meta"
+      ]
+    },
+    {
+      "name": "Fact",
+      "fields": [
+        "id",
+        "text"
+      ],
+      "required": [
+        "id",
+        "text"
+      ]
+    },
+    {
+      "name": "LeakageRequest",
+      "fields": [
+        "agentId",
+        "forbiddenFacts",
+        "permittedFacts",
+        "runId",
+        "runKind",
+        "sessionId",
+        "utterance"
+      ],
+      "required": [
+        "agentId",
+        "sessionId",
+        "utterance"
+      ]
+    },
+    {
+      "name": "LeakageResponse",
+      "fields": [
+        "exactMatchLeaks",
+        "meta",
+        "verdict"
+      ],
+      "required": [
+        "meta",
+        "verdict"
+      ]
+    },
+    {
+      "name": "LeakageVerdict",
+      "fields": [
+        "factIds",
+        "leaks",
+        "rationaleShort"
+      ],
+      "required": [
+        "leaks"
+      ]
+    },
+    {
+      "name": "LegalAction",
+      "fields": [
+        "description",
+        "id"
+      ],
+      "required": [
+        "description",
+        "id"
+      ]
+    },
+    {
+      "name": "MemoryView",
+      "fields": [
+        "confidence",
+        "gameTime",
+        "id",
+        "source",
+        "text"
+      ],
+      "required": [
+        "id",
+        "text"
+      ]
+    },
+    {
+      "name": "ProbeAnswer",
+      "fields": [
+        "answer",
+        "confidence"
+      ],
+      "required": [
+        "answer",
+        "confidence"
+      ]
+    },
+    {
+      "name": "ProbeRequest",
+      "fields": [
+        "context",
+        "probeKind",
+        "question"
+      ],
+      "required": [
+        "context",
+        "question"
+      ]
+    },
+    {
+      "name": "ProbeResponse",
+      "fields": [
+        "meta",
+        "probe"
+      ],
+      "required": [
+        "meta",
+        "probe"
+      ]
+    },
+    {
+      "name": "Profile",
+      "fields": [
+        "agentId",
+        "displayName",
+        "loyalty",
+        "riskTolerance",
+        "role",
+        "speakingStyle",
+        "truthfulness"
+      ],
+      "required": [
+        "agentId",
+        "displayName",
+        "role"
+      ]
+    },
+    {
+      "name": "PromiseExtraction",
+      "fields": [
+        "antecedent",
+        "confidence",
+        "consequent",
+        "isPromise",
+        "promiseeId",
+        "promisorId",
+        "unverifiableText",
+        "verifiable"
+      ],
+      "required": [
+        "isPromise",
+        "verifiable"
+      ]
+    },
+    {
+      "name": "PromiseProposalOut",
+      "fields": [
+        "text",
+        "toCharacterId"
+      ],
+      "required": [
+        "text",
+        "toCharacterId"
+      ]
+    },
+    {
+      "name": "PromiseView",
+      "fields": [
+        "counterpartId",
+        "dsl",
+        "id",
+        "plainText",
+        "role",
+        "status",
+        "verifiability"
+      ],
+      "required": [
+        "id",
+        "plainText",
+        "role"
+      ]
+    },
+    {
+      "name": "RelationshipView",
+      "fields": [
+        "characterId",
+        "displayName",
+        "suspicion",
+        "trust",
+        "uncertainty"
+      ],
+      "required": [
+        "characterId"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "extraction": {
+    "isPromise": true,
+    "verifiable": true,
+    "promisorId": "player",
+    "promiseeId": "npc_marco",
+    "consequent": {
+      "type": "SUPPORT_VOTE",
+      "itemId": "",
+      "targetCharacterId": "npc_marco",
+      "taskId": "",
+      "roomId": "",
+      "doorId": "",
+      "factKey": "",
+      "deadline": {
+        "kind": "None",
+        "eventType": "",
+        "flag": "",
+        "seconds": 0.0
+      }
+    },
+    "antecedent": {
+      "type": "GIVE",
+      "itemId": "maintenance_key",
+      "targetCharacterId": "player",
+      "taskId": "",
+      "roomId": "",
+      "doorId": "",
+      "factKey": "",
+      "deadline": {
+        "kind": "None",
+        "eventType": "",
+        "flag": "",
+        "seconds": 0.0
+      }
+    },
+    "unverifiableText": "",
+    "confidence": 0.7
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/promise/extract",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 453,
+    "outputTokens": 129,
+    "costUsd": 0.0
+  }
+}

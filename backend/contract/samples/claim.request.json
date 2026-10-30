@@ -1,0 +1,20 @@
+{
+  "sessionId": "sample",
+  "utterance": "Kade is the saboteur and Iris has the keycard.",
+  "speakerId": "player",
+  "listenerId": "npc_marco",
+  "knownCharacters": [
+    "player",
+    "npc_marco",
+    "npc_iris",
+    "npc_vivian",
+    "npc_tomas",
+    "npc_kade"
+  ],
+  "knownItems": [
+    "elevator_fuse",
+    "maintenance_key",
+    "security_keycard",
+    "torn_guest_note"
+  ]
+}

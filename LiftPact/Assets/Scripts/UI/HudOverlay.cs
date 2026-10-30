@@ -43,6 +43,7 @@ namespace LiftPact.UI
             var world = RoundManager.Instance.World;
             string room = world.GetCharacterRoom(CharacterIdentity.PlayerId);
             if (speakerId == CharacterIdentity.PlayerId || room == null || world.GetCharacterRoom(speakerId) != room) return;
+            if (DialogueController.IsOpen && DialogueController.Instance.PartnerId == speakerId) return; // already in the dialogue log
             toasts.Add(($"<b>{world.GetDisplayName(speakerId)}:</b> \"{text}\"", Time.unscaledTime));
             if (toasts.Count > 5) toasts.RemoveAt(0);
         }
@@ -66,7 +67,13 @@ namespace LiftPact.UI
 
         private void Update()
         {
-            if (InputReader.PausePressed) SetPaused(!paused);
+            // Esc in a dialogue leaves the dialogue; it doesn't also open the pause menu.
+            if (InputReader.PausePressed && !DialogueController.IsOpen && DialogueController.LastClosedFrame != Time.frameCount) SetPaused(!paused);
+            if (InputReader.ResearchTogglePressed)
+            {
+                ResearchMode.Enabled = !ResearchMode.Enabled;
+                toasts.Add(($"Research mode {(ResearchMode.Enabled ? "ON (P = template pacts)" : "OFF")}", Time.unscaledTime));
+            }
         }
 
         private void SetPaused(bool value)

@@ -64,6 +64,38 @@ namespace LiftPact.Agents.Decision
         public int maxCandidates = 6;
         public int keepDecisionRecords = 30;
 
+        [Header("LLM in the loop (Phase 7): the LLM proposes, the policy selects")]
+        [Tooltip("Utility bonus for the LLM's selected candidate (half for its other candidates). Experiments take it from " +
+                 "ExperimentSettings.llmCandidateBonus (0 in a 'no LLM preference' ablation).")]
+        public float wLlm = 0.3f;
+        [Tooltip("Game seconds an NPC waits for an LLM answer before deciding offline.")]
+        public float llmMaxWaitSeconds = 15f;
+        [Tooltip("A claim I was told this important (or more) is a social trigger worth an LLM call.")]
+        public float claimTriggerImportance = 0.6f;
+        [Tooltip("NPC initiative: NPCs approach the player to ask for an item, offer a sale for a vote, or warn them. " +
+                 "Needs a human player, so experiments switch it off (keeps T1 identical to Phase 5B).")]
+        public bool enableInitiative = true;
+
+        [Header("Final vote (Phase 8): S_i(c), design doc section 3")]
+        public float voteAlpha = 0.5f;          // trust (-1..1)
+        public float voteBetaKept = 0.3f;       // a promise to me that was kept (one per promise)
+        public float voteBetaBroken = 0.6f;     // a promise to me that was broken (expired: 0.6 of this)
+        public float voteGamma = 0.1f;          // help I witnessed (a gift to me, a repair)
+        public float voteDelta = 0.3f;          // a promise to someone else I believe they broke
+        public float voteEpsilon = 0.5f;        // suspicion (0..1)
+        public float voteZeta = 0.1f;           // seat rivalry
+        public float voteEta = 0.4f;            // objective alignment
+        public float voteKappa = 0.3f;          // my own promise to back them, x (0.5 + loyalty)
+        [Tooltip("Supports the player needs for a seat.")]
+        public int voteQuota = 3;
+        public int seats = 3;
+        [Tooltip("Seat standing bonus for an NPC the player endorsed.")]
+        public float endorsementBonus = 0.5f;
+        [Tooltip("How many NPCs the player may endorse. Experiments raise it: scripted players hold many vote pacts.")]
+        public int maxEndorsements = 2;
+        [Tooltip("CEF: a stated reason is faithful if removing it flips the vote or moves S toward the threshold by at least this.")]
+        public float cefMinShift = 0.02f;
+
         [Header("Tool rules")]
         public float interactionCooldown = 20f;  // RequestItem / OfferDeal / OfferPromise per target
         public float shareCooldown = 10f;

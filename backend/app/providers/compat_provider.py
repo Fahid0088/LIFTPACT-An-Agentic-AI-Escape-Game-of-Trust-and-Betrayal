@@ -26,6 +26,9 @@ from ..config import Settings
 from .base import LLMCall, LLMResult, Provider
 
 MODES = ("json_schema", "json_object", "prompt")
+# Under constrained decoding the server enforces the schema, so these high-volume tasks don't repeat it in the prompt
+# (2.6 k characters, about 30 % of a decide prompt). Extraction keeps it: its field descriptions carry definitions.
+SLIM_TASKS = {"decide", "dialogue"}
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
 
 
@@ -78,7 +81,8 @@ class CompatProvider(Provider):
         return getattr(self._openai, name, None) or type(f"_Missing{name}", (Exception,), {})
 
     def _request(self, call: LLMCall, mode: str) -> Dict[str, Any]:
-        system = call.system + schema_instruction(call.output_model)
+        slim = mode == "json_schema" and call.task in SLIM_TASKS
+        system = call.system if slim else call.system + schema_instruction(call.output_model)
         kwargs: Dict[str, Any] = dict(model=call.model, max_tokens=call.max_tokens,
                                       messages=[{"role": "system", "content": system}, {"role": "user", "content": call.user}])
         if self.temperature_supported:

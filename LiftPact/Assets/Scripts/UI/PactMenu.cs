@@ -10,7 +10,8 @@ using LiftPact.World;
 namespace LiftPact.UI
 {
     /// <summary>
-    /// P — "Make a pact" with the NPC you are looking at (temporary; Phase 7 seals pacts from dialogue).
+    /// P — "Make a pact" with the NPC you are looking at. RESEARCH MODE ONLY (F10): normal play seals pacts in dialogue
+    /// (Phase 7, DialogueController); this template menu stays for controlled demos.
     /// Builds a Commitment-DSL promise from a template, the NPC accepts or refuses by its own rule, and a
     /// "PACT SEALED" stamp confirms it. The engine (PromiseSystem) monitors it from then on.
     /// </summary>
@@ -41,7 +42,7 @@ namespace LiftPact.UI
 
         private void Update()
         {
-            if (!InputReader.PactMenuPressed) return;
+            if (!InputReader.PactMenuPressed || (!ResearchMode.Enabled && !visible) || DialogueController.IsOpen) return;
             if (visible) { Close(); return; }
 
             target = FindTarget();

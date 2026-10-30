@@ -1,0 +1,27 @@
+{
+  "extraction": {
+    "isPromise": true,
+    "verifiable": false,
+    "promisorId": "player",
+    "promiseeId": "npc_marco",
+    "consequent": null,
+    "antecedent": null,
+    "unverifiableText": "I'll have your back.",
+    "confidence": 0.5
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/promise/extract",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 447,
+    "outputTokens": 44,
+    "costUsd": 0.0
+  }
+}

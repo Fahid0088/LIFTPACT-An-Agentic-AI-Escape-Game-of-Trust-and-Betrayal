@@ -1,0 +1,37 @@
+{
+  "sessionId": "sample",
+  "speakerId": "player",
+  "listenerId": "npc_marco",
+  "knownItems": [
+    "elevator_fuse",
+    "maintenance_key",
+    "security_keycard",
+    "torn_guest_note"
+  ],
+  "knownRooms": [
+    "Lobby",
+    "Lounge",
+    "Storage",
+    "Generator",
+    "Security",
+    "Elevator"
+  ],
+  "knownTasks": [
+    "restore_power",
+    "install_fuse",
+    "authorize_elevator"
+  ],
+  "knownDoors": [
+    "door_generator",
+    "door_security"
+  ],
+  "knownCharacters": [
+    "player",
+    "npc_marco",
+    "npc_iris",
+    "npc_vivian",
+    "npc_tomas",
+    "npc_kade"
+  ],
+  "utterance": "Where is the fuse?"
+}

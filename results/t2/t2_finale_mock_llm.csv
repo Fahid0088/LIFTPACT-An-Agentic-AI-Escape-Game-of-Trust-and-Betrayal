@@ -1,0 +1,7 @@
+runId,seed,condition,persona,scarcity,llmEnabled,backendAvailable,provider,model,calls,ok,fallbacks,failures,refusals,decideCalls,dialogueCalls,extractCalls,p50Ms,p95Ms,inputTokens,outputTokens,costUsd,roundSeconds
+t2_finale_mock,1,C,Betrayer,High,True,True,mock,mock,27,27,0,0,7,27,0,0,4.092,7.684,38200,1944,0,252.8
+t2_finale_mock,2,C,Betrayer,High,True,True,mock,mock,29,29,0,0,7,29,0,0,3.201,6.906,44949,2088,0,483.6
+t2_finale_mock,3,C,Betrayer,High,True,True,mock,mock,27,27,0,0,4,27,0,0,3.215,6.106,41359,1944,0,481.7
+t2_finale_mock,1,C_M3,Betrayer,High,True,True,mock,mock,31,31,0,0,6,31,0,0,3.081,6.201,45591,2356,0,481.9
+t2_finale_mock,2,C_M3,Betrayer,High,True,True,mock,mock,29,29,0,0,4,29,0,0,3.854,7.474,46941,2204,0,484.1
+t2_finale_mock,3,C_M3,Betrayer,High,True,True,mock,mock,30,30,0,0,7,30,0,0,3.297,7.155,47342,2280,0,484.8

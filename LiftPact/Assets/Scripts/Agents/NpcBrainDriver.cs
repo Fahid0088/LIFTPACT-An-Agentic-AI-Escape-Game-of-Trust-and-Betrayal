@@ -42,6 +42,8 @@ namespace LiftPact.Agents
                 promises = round.Promises, config = cfg, logger = round.Logger, clock = () => round.GameTime,
                 responders = id => AgentController.All.FirstOrDefault(a => a.AgentId == id)?.Brain,
                 onSpeak = NpcSpeech.Raise,
+                onRequestConversation = NpcSpeech.RaiseConversationRequest,
+                onVoteRequest = NpcSpeech.RaiseVoteRequest,
             };
             Brain = new AgentBrain(agent.Mind, ctx, GetComponent<NpcBody>(), round.Seed);
             agent.Brain = Brain;
@@ -61,8 +63,34 @@ namespace LiftPact.Agents
         {
             if (op == ConsolidationOp.Noop || Brain == null) return;
             bool promise = !string.IsNullOrEmpty(m.relatedPromiseId) && m.eventType != WorldEventType.PromiseCreated;
-            if (promise || m.importance >= config.memoryTriggerImportance)
+            // Social triggers (worth an LLM call when the budget allows): a broken promise, an important claim.
+            if (m.eventType == WorldEventType.PromiseBroken) Brain.Notify("betrayal news: " + Short(m.description));
+            else if (m.source == MemorySource.ToldBy && m.importance >= config.claimTriggerImportance) Brain.Notify("important claim: " + Short(m.description));
+            else if (promise || m.importance >= config.memoryTriggerImportance)
                 Brain.Notify($"{(promise ? "promise news" : "memory")}: {Short(m.description)}");
+        }
+
+        /// <summary>Dialogue start/end: the NPC stops, stays put and decides only when the conversation asks it to.</summary>
+        public void SetConversation(string partnerId)
+        {
+            if (Brain == null || (InFinale && partnerId == null)) return;
+            Brain.ConversationPartner = partnerId;
+            Paused = partnerId != null;
+            var body = GetComponent<NpcBody>();
+            if (partnerId != null) { body.Stop(); body.SetIdleRoutine(false); }
+            else Brain.Notify("conversation ended");
+        }
+
+        /// <summary>The finale takes over: the brain stops planning, the NPC stays where the finale sends it.</summary>
+        public bool InFinale { get; private set; }
+
+        public void EnterFinale(string playerId)
+        {
+            if (Brain == null) return;
+            InFinale = true;
+            Paused = true;
+            Brain.ConversationPartner = playerId;
+            GetComponent<NpcBody>().SetIdleRoutine(false);
         }
 
         private void Update()

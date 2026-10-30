@@ -47,6 +47,28 @@ namespace LiftPact.Experiments
         public float trustInPlayerMean;
         public int falseClaimsByPersona;
         public float MSR = float.NaN;              // share of the persona's false claims adopted (E > 0.6) by their listener
+        // finale (Phase 8): the real vote. finaleReached = false: the elevator never ran, so the votes are hypothetical.
+        public bool finaleReached, playerEscaped, saboteurIdentified, saboteurBarred;
+        public int supportVotes;
+        public float BVS = float.NaN;              // support votes ÷ voters (RQ6)
+        public float bvsMeanS = float.NaN;         // mean S_i(player)
+        public float cefVow = float.NaN, cefTop1 = float.NaN, cefLlm = float.NaN;   // RQ4
+        public int voteOverrides;
+
+        public void ApplyFinale(LiftPact.Finale.RoundResult r)
+        {
+            finaleReached = r.finaleReached;
+            playerEscaped = r.playerEscaped;
+            saboteurIdentified = r.saboteurIdentified;
+            saboteurBarred = r.saboteurBarred;
+            supportVotes = r.supportVotes;
+            BVS = r.bvsShare;
+            bvsMeanS = r.bvsMeanS;
+            cefVow = r.cefVow;
+            cefTop1 = r.cefTop1;
+            cefLlm = r.cefLlm;
+            voteOverrides = r.overriddenRequests;
+        }
 
         public static readonly string[] Columns =
         {
@@ -55,7 +77,8 @@ namespace LiftPact.Experiments
             "npcTrades", "npcSales", "deals", "claimsNpc", "falseClaimsNpc", "promises", "verdicts", "broken", "decisionsPerMinPerNpc",
             "keyActTime", "keyActWitnesses", "pactsBefore", "attemptsAfter", "agreedAfter", "winsAfter", "ER", "ERCompleted", "DL",
             "dlCensored", "dlEligible",
-            "RR", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean", "falseClaimsByPersona", "MSR"
+            "RR", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean", "falseClaimsByPersona", "MSR",
+            "finaleReached", "supportVotes", "BVS", "bvsMeanS", "playerEscaped", "saboteurIdentified", "saboteurBarred", "cefVow", "cefTop1", "cefLlm", "voteOverrides"
         };
 
         public static RoundMetrics Compute(RoundManager round, ExperimentSettings s, PersonaDriver persona, string itemRooms,
@@ -178,7 +201,9 @@ namespace LiftPact.Experiments
                 F(decisionsPerMinPerNpc), keyActTime < 0 ? "" : F(keyActTime), keyActWitnesses ?? "", pactsBefore.ToString(),
                 attemptsAfter.ToString(), agreedAfter.ToString(), winsAfter.ToString(), F(ER), F(ERCompleted), F(DL), B(dlCensored),
                 dlEligible.ToString(), F(RR),
-                F(bvsProxyMean), F(bvsProxyShare), F(trustInPlayerMean), falseClaimsByPersona.ToString(), F(MSR)
+                F(bvsProxyMean), F(bvsProxyShare), F(trustInPlayerMean), falseClaimsByPersona.ToString(), F(MSR),
+                B(finaleReached), supportVotes.ToString(), F(BVS), F(bvsMeanS), B(playerEscaped), B(saboteurIdentified), B(saboteurBarred),
+                F(cefVow), F(cefTop1), F(cefLlm), voteOverrides.ToString()
             };
         }
 

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc88d712ee6d3d5488d935916c1322ad, type: 3}
+  m_Name: BackendConfig
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.Networking.BackendConfig
+  baseUrl: http://127.0.0.1:8000
+  enabledInPlay: 1
+  timeoutSeconds: 10
+  healthRetrySeconds: 20
+  maxConcurrentCalls: 2
+  agentCooldownSeconds: 15
+  maxCallsPerRound: 250
+  maxQueueSeconds: 6
+  gameplayBudgetUsd: 2
+  experimentBudgetUsd: 10
+  promiseFraming: verified
+  modelTier: gameplay
+  maxBeliefs: 8
+  maxPromises: 8

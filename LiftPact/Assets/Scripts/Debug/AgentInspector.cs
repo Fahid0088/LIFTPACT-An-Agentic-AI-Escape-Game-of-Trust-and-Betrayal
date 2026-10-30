@@ -22,7 +22,7 @@ namespace LiftPact.DebugTools
     /// </summary>
     public class AgentInspector : MonoBehaviour
     {
-        private enum Tab { Overview, Decision, GameTheory, Memories, Beliefs, Relationships, Promises, Retrieval }
+        private enum Tab { Overview, Decision, GameTheory, Llm, Finale, Memories, Beliefs, Relationships, Promises, Retrieval }
         private enum MemoryView { Recent, LongTerm, Insights, All }
 
         [SerializeField] private bool visible;
@@ -91,6 +91,7 @@ namespace LiftPact.DebugTools
         {
             if (!cursorFreed) return;
             cursorFreed = false;
+            if (LiftPact.UI.DialogueController.IsOpen) return; // the dialogue keeps the mouse
             FirstPersonController.InputBlocked = false;
             FirstPersonController.SetCursorLocked(true);
         }
@@ -151,7 +152,7 @@ namespace LiftPact.DebugTools
             if (agents.Count == 0) { GUILayout.Label("No NPCs in scene.", label); GUILayout.EndArea(); return; }
             selected = GUILayout.Toolbar(Mathf.Clamp(selected, 0, agents.Count - 1),
                 agents.Select((a, i) => $"{i + 1} {a.Profile.displayName.Split(' ').Last()}").ToArray(), button);
-            tab = (Tab)GUILayout.Toolbar((int)tab, new[] { "Overview", "Decision", "Game theory", "Memories", "Beliefs", "Relations", "Promises", "Retrieval" }, button);
+            tab = (Tab)GUILayout.Toolbar((int)tab, new[] { "Overview", "Decision", "Game theory", "LLM", "Finale", "Memories", "Beliefs", "Relations", "Promises", "Retrieval" }, button);
             GUILayout.Space(6);
 
             var agent = Selected;
@@ -165,6 +166,8 @@ namespace LiftPact.DebugTools
                 case Tab.Promises: DrawPromises(agent); break;
                 case Tab.Decision: DrawDecisions(agent); break;
                 case Tab.GameTheory: DrawGameTheory(agent); break;
+                case Tab.Llm: DrawLlm(agent); break;
+                case Tab.Finale: DrawFinale(agent); break;
                 case Tab.Retrieval: DrawRetrieval(agent); break;
             }
             GUILayout.EndScrollView();
@@ -346,7 +349,8 @@ namespace LiftPact.DebugTools
                     var c = r.candidates[i];
                     string mark = i == r.chosen ? "<color=#9CFF9C>▶</color>" : "  ";
                     string terms = string.Join(", ", c.terms.Select(t => $"{t.name} {t.value:+0.00;-0.00}"));
-                    GUILayout.Label($"   {mark} U {c.utility:+0.00;-0.00}  P {c.probability:0.00}  {c.label}   <size=13>[{terms}]</size>", small);
+                    string src = c.source == "offline" ? "" : $" <color=#FFD54F>[{c.source}]</color>";
+                    GUILayout.Label($"   {mark} U {c.utility:+0.00;-0.00}  P {c.probability:0.00}  {c.label}{src}   <size=13>[{terms}]</size>", small);
                 }
                 foreach (var st in r.steps)
                     GUILayout.Label($"      {(st.ok ? "<color=#9CFF9C>ok</color>" : $"<color=#FF8A80>{st.failure}</color>")} {st.request}" +
@@ -395,6 +399,128 @@ namespace LiftPact.DebugTools
                                     $"said: {(string.IsNullOrEmpty(r.announced) ? "-" : "\"" + r.announced + "\"")} · did: {r.action}", small);
                 }
         }
+
+        // ------------------------------------------------------------------ finale (Phase 8)
+
+        private void DrawFinale(AgentController agent)
+        {
+            var result = LiftPact.Finale.FinaleEngine.Last;
+            if (result == null || result.seed != RoundManager.Instance.Seed || result.votes.Count == 0)
+            {
+                // Before the vote: what S_i would be right now (live preview, nothing is cast).
+                var tools = agent.GetComponent<NpcBrainDriver>()?.Context;
+                if (tools == null) { GUILayout.Label("<i>No finale yet.</i>", small); return; }
+                var b = SupportBreakdown.Compute(agent.Mind, CharacterIdentity.PlayerId, tools);
+                GUILayout.Label($"<b>Before the vote.</b> S(player) right now: {b.S:+0.00;-0.00} (threshold θ {b.theta:0.00}) → would {(b.Support ? "SUPPORT" : "REJECT")}", label);
+                foreach (var f in b.Features)
+                    GUILayout.Label($"   [{f.source}] {f.sentence}  (direct {f.direct:+0.00;-0.00}, trust +{f.dr:0.0}/−{f.ds:0.0}, suspicion {f.dLogOdds:+0.00;-0.00})", small);
+                return;
+            }
+            GUILayout.Label($"<b>Vote:</b> {result.supportVotes} of {result.voters} (needs {result.quota}) · seats: {string.Join(", ", result.seated.Select(id => ClaimText.Name(id, RoundManager.Instance.World)))}" +
+                            $" · CEF {result.cefVow:0.00}" + (float.IsNaN(result.cefLlm) ? "" : $" · LLM CEF {result.cefLlm:0.00}"), label);
+            var v = result.votes.FirstOrDefault(x => x.voterId == agent.AgentId);
+            if (v == null) return;
+            GUILayout.Label($"<b>{v.voterName}: {(v.support ? "SUPPORT" : "REJECT")}</b> · S {v.S:+0.00;-0.00} vs θ {v.theta:0.00} · baseline {v.baseline:+0.00;-0.00} · Banzhaf {v.banzhaf:0.00}{(v.pivotal ? " · <b>PIVOTAL</b>" : "")}", label);
+            GUILayout.Label(string.IsNullOrEmpty(v.requestedVote) ? "Requested through the Vote tool: nothing" :
+                            $"Requested through the Vote tool: {v.requestedVote}{(v.overridden ? "  <color=#FF8A80>(overridden by the computed vote)</color>" : "")}", small);
+            GUILayout.Label("<b>Shapley waterfall</b> (φ sums to S − baseline; ✗ = removing it flips the vote)", label);
+            float running = v.baseline;
+            float max = Mathf.Max(0.01f, v.features.Count > 0 ? v.features.Max(f => Mathf.Abs(f.phi)) : 1f);
+            foreach (var f in v.features)
+            {
+                running += f.phi;
+                Rect rect = GUILayoutUtility.GetRect(100, 16, GUILayout.ExpandWidth(true));
+                float half = rect.width * 0.12f;
+                var old = GUI.color;
+                GUI.color = f.phi >= 0f ? new Color(0.55f, 0.85f, 0.55f) : new Color(1f, 0.45f, 0.4f);
+                float w = half * Mathf.Abs(f.phi) / max;
+                GUI.DrawTexture(new Rect(f.phi >= 0f ? rect.x + half : rect.x + half - w, rect.y + 2, w, 12), Texture2D.whiteTexture);
+                GUI.color = old;
+                GUI.Label(new Rect(rect.x + 2 * half + 6, rect.y - 3, rect.width - 2 * half - 6, 22), $"{f.phi:+0.00;-0.00} → {running:+0.00;-0.00}{(f.flipsVote ? " ✗" : "")}  {f.sentence} [{f.source}]", small);
+            }
+            if (v.alwaysOnEvidence > 0) GUILayout.Label($"   + {v.alwaysOnEvidence} smaller pieces of evidence kept in the baseline", small);
+            if (!string.IsNullOrEmpty(v.llmRationale))
+                GUILayout.Label($"<b>LLM rationale (C−M3):</b> “{v.llmRationale}” · cites: {v.llmCitedFeature ?? "nothing checkable"} · faithful: {v.llmFaithful}", small);
+            GUILayout.Space(6);
+            GUILayout.Label("<b>Accusations</b>: " + string.Join(", ", result.accusations.Select(a => $"{ClaimText.Name(a.accuserId, RoundManager.Instance.World)} → {ClaimText.Name(a.suspectId, RoundManager.Instance.World)} ({a.posterior:0}%)")), small);
+            foreach (var s in result.stability) GUILayout.Label("   " + s, small);
+        }
+
+        // ------------------------------------------------------------------ LLM (Phase 7)
+
+        private bool showRequestJson;
+
+        private void DrawLlm(AgentController agent)
+        {
+            var svc = LiftPact.Networking.LlmService.Instance;
+            if (svc == null) { GUILayout.Label("<i>No LLM service in this scene: the offline brain decides alone.</i>", small); return; }
+            var stats = svc.RoundStats();
+            string refusals = svc.Budget.Refusals.Count == 0 ? "none" : string.Join(", ", svc.Budget.Refusals.Select(kv => $"{kv.Key} {kv.Value}"));
+            GUILayout.Label($"<b>Backend</b> {svc.BaseUrl} · {svc.Status}", label);
+            GUILayout.Label($"This round: {stats.calls} calls ({stats.ok} ok, {stats.fallbacks} backend fallbacks, {stats.failures} failed) · " +
+                            $"p50 {stats.p50Ms:0} ms · p95 {stats.p95Ms:0} ms · {stats.inputTokens}+{stats.outputTokens} tokens · ${stats.costUsd:0.0000} · " +
+                            $"running {svc.Budget.Running}, queued {svc.Budget.Queued} · budget refusals: {refusals}", small);
+
+            // The chain for this NPC's latest LLM-assisted decision.
+            var rec = agent.Brain?.Records.LastOrDefault(r => r.llmRequested);
+            GUILayout.Space(6);
+            if (rec == null) GUILayout.Label("<i>No LLM-assisted decision yet (social triggers: conversation, betrayal news, important claim).</i>", small);
+            else
+            {
+                GUILayout.Label($"<b>Decision #{rec.index}</b> [{rec.gameTime:0.0}s] trigger: <i>{rec.trigger}</i>" +
+                                (rec.fallbackUsed ? $"  <color=#FF8A80>FALLBACK: {rec.fallbackReason}</color>" : "") +
+                                (rec.conversationPartner != null ? "  (in dialogue)" : ""), label);
+                GUILayout.Label("<b>1 · Retrieved memories</b> (what the context contained)", small);
+                foreach (var id in rec.retrievedMemoryIds)
+                    GUILayout.Label($"      {id}: {agent.Memory.Get(id)?.description ?? "?"}", small);
+                GUILayout.Label($"<b>2 · LLM candidates</b> ({rec.llmProvider ?? "-"} / {rec.llmModel ?? "-"} · {rec.llmValidation ?? "-"} · {rec.llmLatencyMs:0} ms · " +
+                                $"{rec.llmInputTokens}+{rec.llmOutputTokens} tok · ${rec.llmCostUsd:0.0000} · request {rec.llmRequestId ?? "-"})", small);
+                foreach (var c in rec.candidates.Where(c => c.source != "offline"))
+                    GUILayout.Label($"      {c.llmActionId}{(c.llmActionId == rec.llmSelectedActionId ? " (selected by the LLM)" : "")}: {c.label} — {c.llmRationale}", small);
+                if (!string.IsNullOrEmpty(rec.llmShortReason)) GUILayout.Label($"      reason: {rec.llmShortReason}", small);
+                GUILayout.Label("<b>3 · Utility over the merged set → QRE</b>", small);
+                for (int i = 0; i < rec.candidates.Count; i++)
+                {
+                    var c = rec.candidates[i];
+                    GUILayout.Label($"      {(i == rec.chosen ? "▶" : "  ")} U {c.utility:+0.00;-0.00}  P {c.probability:0.00}  [{c.source}] {c.label}", small);
+                }
+                GUILayout.Label($"<b>4 · Validated tool → result</b>{(rec.choseLlmSelection ? " (the policy chose the LLM's pick)" : "")}", small);
+                foreach (var st in rec.steps)
+                    GUILayout.Label($"      {(st.ok ? "ok" : st.failure)} {st.request}" + (string.IsNullOrEmpty(st.reason) ? "" : $" — {st.reason}") +
+                                    (string.IsNullOrEmpty(st.detail) ? "" : $" ({st.detail})"), small);
+                if (!string.IsNullOrEmpty(rec.llmSpoken)) GUILayout.Label($"      said: “{rec.llmSpoken}”", small);
+            }
+
+            var adv = svc.AdvisorFor(agent.AgentId);
+            GUILayout.Space(8);
+            showRequestJson = GUILayout.Toggle(showRequestJson, " show request JSON", button);
+            if (adv != null)
+                foreach (var t in adv.Traces.AsEnumerable().Reverse().Take(5))
+                {
+                    GUILayout.Space(4);
+                    string state = t.fallback ? $"<color=#FF8A80>fallback: {t.fallbackReason}</color>" : $"<color=#9CFF9C>{t.validation}</color>";
+                    GUILayout.Label($"<b>{t.endpoint}</b> [{t.gameTime:0.0}s] {t.trigger} · condition {t.condition} · framing {t.framing} · {state}", label);
+                    GUILayout.Label($"   {t.contextSummary}", small);
+                    GUILayout.Label($"   {t.provider}/{t.model} · client {t.clientLatencyMs:0} ms (backend {t.backendLatencyMs:0} ms) · {t.inputTokens}+{t.outputTokens} tok · ${t.costUsd:0.0000} · {t.requestId}", small);
+                    if (!string.IsNullOrEmpty(t.selectedActionId)) GUILayout.Label($"   LLM picked {t.selectedActionId}: {t.selectedDescription} — {t.shortReason}", small);
+                    if (!string.IsNullOrEmpty(t.spoken)) GUILayout.Label($"   said: “{t.spoken}”", small);
+                    if (!string.IsNullOrEmpty(t.chosenLabel)) GUILayout.Label($"   policy chose: {t.chosenLabel}{(t.choseLlmSelection ? " (= LLM pick)" : "")}", small);
+                    foreach (var res in t.results) GUILayout.Label($"      {res}", small);
+                    GUILayout.Label("   raw: " + Clip(t.rawResponse, 600), small);
+                    if (showRequestJson) GUILayout.Label("   request: " + Clip(t.requestJson, 2000), small);
+                }
+
+            var audits = RoundManager.Instance.Exchange.SpeechAudits.Where(a => a.speakerId == agent.AgentId).Reverse().Take(6).ToList();
+            if (audits.Count > 0)
+            {
+                GUILayout.Space(8);
+                GUILayout.Label("<b>Honesty of what it said</b> (engine truth, research only; the NPC never sees this)", label);
+                foreach (var a in audits)
+                    GUILayout.Label($"   [{a.gameTime:0.0}s] {a.verdict.ToUpperInvariant()}: {a.text} (its own belief E {a.speakerBelief:0.00}; {a.context})", small);
+            }
+        }
+
+        private static string Clip(string s, int n) => string.IsNullOrEmpty(s) ? "-" : (s.Length <= n ? s : s.Substring(0, n) + " …").Replace("<", "‹").Replace(">", "›");
 
         // ------------------------------------------------------------------ promises (Phase 4)
 

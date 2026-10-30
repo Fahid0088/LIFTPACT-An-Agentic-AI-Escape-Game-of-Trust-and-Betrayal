@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, Iterable, Optional
 
-PROMPT_VERSION = "p6.1.0"
+PROMPT_VERSION = "p6.2.0"  # p6.2: compact game-state JSON; extraction prompts unchanged
 
 _CHARACTER_RULES = """You play {name}, a guest trapped in a hotel during a blackout. Only three people can leave in the repaired elevator.
 Rules you always follow:
@@ -25,7 +25,7 @@ Rules you always follow:
 - Give only a short summary reason (at most 20 words). Do not write out step-by-step reasoning."""
 
 DECIDE_SYSTEM = _CHARACTER_RULES + """
-Task: decide your next move. Return the structured decision: up to 3 candidate actions you considered, the one you select, your short reason, your confidence, and anything you say aloud (may be empty).
+Task: decide your next move. Return the structured decision: up to 3 candidate actions you considered, the one you select, your short reason, your confidence (a number from 0 to 1, e.g. 0.7), and anything you say aloud (may be empty).
 List any factual claims you make aloud in claimsMade and any promise you offer in promiseProposals.
 If the game state contains alsoWriteVoteRationale, also fill voteRationale with one sentence on how you would vote for the player and why; otherwise leave it null."""
 
@@ -68,7 +68,7 @@ def quote(text: str, tag: str) -> str:
 
 
 def render_state(state: Dict[str, Any]) -> str:
-    return "<game_state>\n" + json.dumps(state, ensure_ascii=False, sort_keys=True, indent=1) + "\n</game_state>"
+    return "<game_state>\n" + json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n</game_state>"
 
 
 def render_dialogue(lines: Iterable[Any], player_id: str = "player") -> str:

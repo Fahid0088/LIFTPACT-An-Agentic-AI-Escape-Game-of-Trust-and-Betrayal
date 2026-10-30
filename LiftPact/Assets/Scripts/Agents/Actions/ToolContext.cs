@@ -22,5 +22,18 @@ namespace LiftPact.Agents.Actions
         public Func<string, IAgentResponder> responders;
         /// <summary>Raised when an agent says something (speech bubble + subtitles for nearby players).</summary>
         public Action<string, string> onSpeak;
+        /// <summary>NPC initiative (Phase 7): an agent wants to talk to the player (wants an item, a vote, or to warn them).</summary>
+        public Action<ConversationRequest> onRequestConversation;
+        /// <summary>The Vote tool only REQUESTS a vote (agent, target, Support/Reject): the engine computes the real one (Phase 8).</summary>
+        public Action<string, string, string> onVoteRequest;
+    }
+
+    /// <summary>An NPC opens a conversation with the player. The player may accept or ignore it.</summary>
+    public class ConversationRequest
+    {
+        public string npcId;
+        public string opener;      // what the NPC says first
+        public string reason;      // "wants the Elevator Fuse", "wants your vote", "warns you"
+        public DealOffer offer;    // a pending ask / sale the dialogue shows as a card, or null
     }
 }

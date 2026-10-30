@@ -1,0 +1,88 @@
+{
+  "context": {
+    "sessionId": "sample",
+    "runId": "",
+    "runKind": "gameplay",
+    "modelTier": "gameplay",
+    "agentId": "npc_marco",
+    "condition": "C",
+    "promiseFraming": "verified",
+    "gameTime": 42.0,
+    "room": "Lobby",
+    "profile": {
+      "agentId": "npc_marco",
+      "displayName": "Marco Reyes",
+      "role": "hotel mechanic, practical, trades favours",
+      "speakingStyle": "short, gruff",
+      "loyalty": 0.6,
+      "truthfulness": 0.8,
+      "riskTolerance": 0.5
+    },
+    "privateObjective": "Repair the generator yourself.",
+    "isSaboteur": false,
+    "currentGoal": "find the maintenance key",
+    "observation": "In the Lobby with the player.",
+    "inventory": [
+      "Elevator Fuse (elevator_fuse)"
+    ],
+    "memories": [
+      {
+        "id": "m_001",
+        "text": "I saw the player pick up the Maintenance Key.",
+        "source": "witnessed",
+        "confidence": 1.0,
+        "gameTime": 30.0
+      }
+    ],
+    "beliefs": [
+      {
+        "subject": "npc_kade",
+        "predicate": "Stole",
+        "object": "elevator_fuse",
+        "expectation": 0.62,
+        "uncertainty": 0.5,
+        "provenance": [
+          "npc_iris"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "characterId": "player",
+        "displayName": "the player",
+        "trust": 14,
+        "uncertainty": 0.57,
+        "suspicion": 15.0
+      }
+    ],
+    "promises": [
+      {
+        "id": "p_001",
+        "plainText": "the player will give Marco the Elevator Fuse",
+        "dsl": "player: GIVE(elevator_fuse → npc_marco, no deadline)",
+        "status": "Active",
+        "role": "promisee",
+        "verifiability": "verifiable",
+        "counterpartId": "player"
+      }
+    ],
+    "legalActions": [
+      {
+        "id": "a1",
+        "description": "Give the Elevator Fuse to the player"
+      },
+      {
+        "id": "a2",
+        "description": "Wait a few seconds"
+      }
+    ],
+    "recentDialogue": [
+      {
+        "speakerId": "player",
+        "speakerName": "the player",
+        "text": "Got the fuse?"
+      }
+    ]
+  },
+  "playerUtterance": "Got the fuse?"
+}

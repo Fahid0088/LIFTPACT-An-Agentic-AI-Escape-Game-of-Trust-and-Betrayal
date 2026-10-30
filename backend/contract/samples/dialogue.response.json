@@ -1,0 +1,23 @@
+{
+  "turn": {
+    "reply": "Let me think about that.",
+    "internalIntent": "socialize",
+    "claimsMade": [],
+    "promiseProposals": []
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/dialogue/respond",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 569,
+    "outputTokens": 25,
+    "costUsd": 0.0
+  }
+}

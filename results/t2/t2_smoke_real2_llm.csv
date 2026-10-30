@@ -1,0 +1,2 @@
+runId,seed,condition,persona,scarcity,llmEnabled,backendAvailable,provider,model,calls,ok,fallbacks,failures,refusals,decideCalls,dialogueCalls,extractCalls,p50Ms,p95Ms,inputTokens,outputTokens,costUsd,roundSeconds
+t2_smoke_real2,1,C,Betrayer,High,True,True,ollama,qwen2.5:7b,25,25,0,0,24,25,0,0,7307.343,10169.78,47699,4137,0,480

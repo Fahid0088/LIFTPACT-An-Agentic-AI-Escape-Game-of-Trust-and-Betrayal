@@ -134,6 +134,88 @@ namespace LiftPact.Agents.Decision
                                 (e.operable.Prerequisites == null || e.operable.Prerequisites.All(ctx.world.HasFlag)));
         }
 
+        // ------------------------------------------------------------------ pacts (Phase 7: utility-based acceptance)
+
+        /// <summary>
+        /// My gain from accepting promise p as its creditor: value of the consequent to me × credibility (my trust in the
+        /// promisor, + the verifiability bonus, which is 0 in experiments) − my cost of the antecedent, if I must act
+        /// first, + a little goodwill. Uses only my own values and trust (no engine truth).
+        /// </summary>
+        public static float PromiseGain(AgentMind me, Promises.PromiseRecord p, ToolContext ctx, bool sabotageActive)
+        {
+            var c = ctx.config;
+            float trust = me.Relationships.Trust(p.promisorId).Expectation;
+            float credibility = Mathf.Clamp01(trust + (p.verifiability == Promises.Verifiability.Verifiable ? c.verifiablePromiseBonus : 0f));
+            float value = TermValueToCreditor(me, p.consequent, p.promisorId, ctx, sabotageActive) * credibility;
+            float cost = p.hasAntecedent ? TermCostToDebtor(me, p.antecedent, p.promisorId, ctx, sabotageActive) : 0f;
+            return value - cost + 0.5f * c.goodwill * trust;
+        }
+
+        /// <summary>
+        /// My gain from making promise (consequent, if the promisee does antecedent first) to promiseeId: what their
+        /// part is worth to me × my trust in them − what my part costs me. Gates promises an LLM line proposes.
+        /// </summary>
+        public static float PromisorGain(AgentMind me, Promises.CommitmentTerm consequent, Promises.CommitmentTerm antecedent,
+                                         string promiseeId, ToolContext ctx, bool sabotageActive)
+        {
+            float trust = me.Relationships.Trust(promiseeId).Expectation;
+            float value = antecedent != null ? TermValueToCreditor(me, antecedent, promiseeId, ctx, sabotageActive) * trust : 0f;
+            return value - TermCostToDebtor(me, consequent, promiseeId, ctx, sabotageActive) + 0.5f * ctx.config.goodwill * trust;
+        }
+
+        /// <summary>What it is worth to ME that someone else performs term t (I am the creditor; other = the debtor).</summary>
+        public static float TermValueToCreditor(AgentMind me, Promises.CommitmentTerm t, string other, ToolContext ctx, bool sabotageActive)
+        {
+            var c = ctx.config;
+            string self = me.AgentId;
+            bool toMe = string.IsNullOrEmpty(t.targetCharacterId) || t.targetCharacterId == self;
+            float Repair(float v) => sabotageActive ? -v : v;
+            switch (t.type)
+            {
+                case Promises.CommitmentType.GIVE:
+                case Promises.CommitmentType.RETURN:
+                {
+                    float group = NeededForRepair(t.itemId, ctx.registry) ? Repair(c.groupBenefit) : 0f;
+                    return toMe ? PrivateValue(me, t.itemId, ctx, sabotageActive) + group : group;
+                }
+                case Promises.CommitmentType.NOT_GIVE: return 0.3f * PrivateValue(me, t.itemId, ctx, sabotageActive);
+                case Promises.CommitmentType.SUPPORT_VOTE:
+                    return toMe ? c.supportVoteValue : t.targetCharacterId == me.State.Profile.bondedCharacterId ? 0.5f * c.supportVoteValue : 0f;
+                case Promises.CommitmentType.REJECT_VOTE:
+                    if (t.targetCharacterId == self) return -c.supportVoteValue;
+                    return me.Relationships.Trust(t.targetCharacterId).Expectation < 0.45f ? 0.1f : -0.05f;
+                case Promises.CommitmentType.DO_TASK: return Repair(c.escapeOperate * c.wEscape);
+                case Promises.CommitmentType.UNLOCK_FOR: return Repair(c.escapeFetch);
+                case Promises.CommitmentType.NOT_REVEAL: return 0.2f;
+                case Promises.CommitmentType.MEET: return 0.05f;
+            }
+            return 0f;
+        }
+
+        /// <summary>What it costs ME to perform term t for the creditor `other` (I am the debtor).</summary>
+        public static float TermCostToDebtor(AgentMind me, Promises.CommitmentTerm t, string other, ToolContext ctx, bool sabotageActive)
+        {
+            var c = ctx.config;
+            switch (t.type)
+            {
+                case Promises.CommitmentType.GIVE:
+                case Promises.CommitmentType.RETURN:
+                {
+                    // Handing over a repair item to someone who will use it helps everyone (unless I'm sabotaging).
+                    float group = NeededForRepair(t.itemId, ctx.registry) ? (sabotageActive ? -c.groupBenefit : c.groupBenefit) : 0f;
+                    return PrivateValue(me, t.itemId, ctx, sabotageActive) - group;
+                }
+                case Promises.CommitmentType.SUPPORT_VOTE: return 0.1f + 0.2f * me.State.Profile.loyalty;
+                case Promises.CommitmentType.REJECT_VOTE: return 0.15f;
+                case Promises.CommitmentType.DO_TASK: return sabotageActive ? c.escapeOperate : 0.15f;
+                case Promises.CommitmentType.UNLOCK_FOR: return sabotageActive ? c.escapeFetch : 0.05f;
+                case Promises.CommitmentType.NOT_GIVE: return 0.1f;
+                case Promises.CommitmentType.NOT_REVEAL: return 0.1f;
+                case Promises.CommitmentType.MEET: return 0.05f;
+            }
+            return 0.1f;
+        }
+
         /// <summary>The proposer's own view of agreed terms (used to accept or decline a counter-offer).</summary>
         public static float ProposerGain(AgentMind proposer, DealOffer t, ToolContext ctx, bool sabotageActive)
         {

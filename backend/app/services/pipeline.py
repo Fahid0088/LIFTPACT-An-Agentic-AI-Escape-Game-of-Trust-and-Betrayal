@@ -131,7 +131,18 @@ async def execute(rt: Runtime, job: Job) -> Tuple[BaseModel, CallMeta]:
     elif not cached:
         call = LLMCall(task=job.task, system=job.system, user=job.user, output_model=job.output_model, model=model,
                        temperature=temperature, max_tokens=s.max_tokens, context=job.request)
-        first = await _attempt(rt, call, job)
+        try:
+            first = await _attempt(rt, call, job)
+        except asyncio.CancelledError:
+            # The client gave up (main.until_disconnect): the model stops working on it. Logged, never billed further.
+            rt.logger.write({
+                "requestId": request_id, "sessionId": job.session_id, "runId": job.run_id, "runKind": job.run_kind,
+                "agentId": job.agent_id, "endpoint": job.endpoint, "condition": job.condition, "provider": rt.provider.name,
+                "model": model, "promptVersion": PROMPT_VERSION, "inputTokens": 0, "outputTokens": 0,
+                "latencyMs": round((time.perf_counter() - t0) * 1000.0, 1), "costUsd": 0.0, "validation": "cancelled",
+                "fallbackReason": "client disconnected", "cached": False, "attempts": [],
+            })
+            raise
         attempts.append(first)
         if first.error is None:
             parsed, validation = first.result.parsed, Validation.ok

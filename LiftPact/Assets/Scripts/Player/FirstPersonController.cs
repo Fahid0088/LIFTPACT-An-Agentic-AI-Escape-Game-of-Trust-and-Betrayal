@@ -60,6 +60,19 @@ namespace LiftPact.Player
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
+        /// <summary>Softly turns body (yaw) and camera (pitch) toward a point; t = blend this frame (dialogue framing).</summary>
+        public void LookTowards(Vector3 point, float t)
+        {
+            Vector3 eye = cameraPivot != null ? cameraPivot.position : transform.position;
+            Vector3 dir = point - eye;
+            Vector3 flat = new Vector3(dir.x, 0f, dir.z);
+            if (flat.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(flat), t);
+            float targetPitch = -Mathf.Atan2(dir.y, flat.magnitude) * Mathf.Rad2Deg;
+            pitch = Mathf.Lerp(pitch, Mathf.Clamp(targetPitch, -80f, 80f), t);
+            if (cameraPivot != null) cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
+        }
+
         public static void SetCursorLocked(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;

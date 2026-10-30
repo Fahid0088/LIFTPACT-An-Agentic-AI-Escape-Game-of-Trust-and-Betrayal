@@ -1,0 +1,33 @@
+{
+  "decision": {
+    "spokenDialogue": "",
+    "internalIntent": "wait",
+    "candidateActions": [
+      {
+        "legalActionId": "a1",
+        "rationale": "first legal action (mock)"
+      }
+    ],
+    "selectedActionId": "a1",
+    "shortDecisionReason": "Mock provider: first legal action.",
+    "confidence": 0.5,
+    "claimsMade": [],
+    "promiseProposals": [],
+    "voteRationale": null
+  },
+  "meta": {
+    "requestId": "req_sample",
+    "endpoint": "/v1/agent/decide",
+    "provider": "mock",
+    "model": "mock",
+    "promptVersion": "p6.2.0",
+    "validation": "ok",
+    "fallback": false,
+    "fallbackReason": "",
+    "cached": false,
+    "latencyMs": 0.0,
+    "inputTokens": 635,
+    "outputTokens": 72,
+    "costUsd": 0.0
+  }
+}

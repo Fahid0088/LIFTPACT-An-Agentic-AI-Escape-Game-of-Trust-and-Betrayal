@@ -99,7 +99,8 @@ namespace LiftPact.Agents.Actions
                     if (World.GetItem(r.deal.giveItemId) == null) return Fail(FailureKind.InvalidAction, "Which item?");
                     if (!World.HasItem(self, r.deal.giveItemId)) return Fail(FailureKind.PreconditionFailed, "I can't sell an item I don't have.");
                     if (!HereWithMe(r.targetId)) return Fail(FailureKind.PreconditionFailed, $"{r.targetId} isn't here.");
-                    if (r.targetId == CharacterIdentity.PlayerId) return Fail(FailureKind.WrongPhase, "Offers to the player are made in dialogue (Phase 7).");
+                    if (r.targetId == CharacterIdentity.PlayerId && !ctx.config.enableInitiative)
+                        return Fail(FailureKind.WrongPhase, "Offers to the player need a human player (NPC initiative is off).");
                     return true;
                 case AgentTool.RequestItem:
                 case AgentTool.OfferDeal:

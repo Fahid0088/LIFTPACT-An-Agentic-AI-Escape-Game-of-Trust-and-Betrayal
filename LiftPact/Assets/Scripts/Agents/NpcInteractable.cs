@@ -4,24 +4,22 @@ using LiftPact.UI;
 
 namespace LiftPact.Agents
 {
-    /// <summary>Makes an NPC usable with E: opens the give / ask menu (dialogue replaces this in Phase 7).</summary>
+    /// <summary>Makes an NPC usable with E: opens the dialogue (talk, deals, pacts, evidence; Phase 7).</summary>
     [RequireComponent(typeof(AgentController))]
     public class NpcInteractable : MonoBehaviour, IInteractable
     {
         private AgentController agent;
-        private NpcActionMenu menu;
 
         private void Awake() => agent = GetComponent<AgentController>();
 
         public string GetPrompt(string characterId) =>
-            characterId == World.CharacterIdentity.PlayerId ? $"Trade with {agent.Profile.displayName} (give / ask)" : null;
+            characterId == World.CharacterIdentity.PlayerId && !DialogueController.IsOpen ? $"Talk to {agent.Profile.displayName}" : null;
 
         public string Interact(string characterId)
         {
-            if (menu == null) menu = FindAnyObjectByType<NpcActionMenu>();
-            if (menu == null) return "No menu in the scene.";
-            menu.Open(agent);
-            return null;
+            var dialogue = DialogueController.Instance;
+            if (dialogue == null) return "No dialogue in the scene.";
+            return dialogue.Open(agent) ? null : $"{agent.Profile.displayName} is busy.";
         }
     }
 }

@@ -20,6 +20,9 @@ namespace LiftPact.Agents.Decision
         public float utility;
         public float probability;
         public List<UtilityTerm> terms = new List<UtilityTerm>();
+        /// <summary>"offline", "llm" or "both" (Phase 7 hybrid decisions).</summary>
+        public string source = "offline";
+        public string llmActionId, llmRationale;
     }
 
     public class DecisionContext
@@ -64,6 +67,7 @@ namespace LiftPact.Agents.Decision
             if (c.sabotageActive) AddSaboteurCandidates(c, Add);
             if (c.tools.config.enableSelling) AddSaleCandidates(c, Add);
             AddSocialCandidates(c, Add);
+            if (c.tools.config.enableInitiative) AddWarnCandidates(c, Add);
 
             Add(new Candidate { label = "Wander", plan = { Wait(c.tools.config.wanderSeconds, "wander") }, effects = { baseline = c.tools.config.wanderBaseline } });
             Add(new Candidate { label = "Wait here", plan = { Wait(4f, "wait") }, effects = { baseline = c.tools.config.waitBaseline } });
@@ -427,6 +431,36 @@ namespace LiftPact.Agents.Decision
             chat.effects.baseline = c.trigger != null && c.trigger.StartsWith("player") ? 0.2f : 0.05f;
             chat.effects.relationship = 0.1f * c.mind.Relationships.Trust(CharacterIdentity.PlayerId).Expectation;
             add(chat);
+        }
+
+        /// <summary>
+        /// NPC initiative (Phase 7, normal play only): warn the player I trust about someone I believe stole, lied, broke
+        /// a promise or is sabotaging. Only beliefs I hold myself (E ≥ adoption) and haven't told the player yet.
+        /// The executor turns a successful warning into a conversation request the player may accept or ignore.
+        /// </summary>
+        private static void AddWarnCandidates(DecisionContext c, Action<Candidate> add)
+        {
+            string player = CharacterIdentity.PlayerId;
+            if (!c.peopleHere.Contains(player) || c.sabotageActive) return;
+            float trust = c.mind.Relationships.Trust(player).Expectation;
+            if (trust < 0.55f) return;
+            var belief = c.mind.Beliefs.All
+                .Where(b => b.subjectId != player && b.subjectId != c.self && !b.publicKnowledge && !b.sharedWith.Contains(player) &&
+                            b.Expectation >= c.mind.TrustConfig.adoptionThreshold && b.contradictingEvidence.Count == 0 &&
+                            (b.predicate == ClaimPredicate.Stole || b.predicate == ClaimPredicate.Lied ||
+                             b.predicate == ClaimPredicate.Broke || b.predicate == ClaimPredicate.IsSaboteur))
+                .OrderByDescending(b => b.Expectation).ThenBy(b => b.key, StringComparer.Ordinal).FirstOrDefault();
+            if (belief == null) return;
+            var claim = c.mind.Beliefs.MakeClaim(belief);
+            var warn = new Candidate
+            {
+                label = $"Warn you: \"{ClaimText.Describe(claim, c.tools.world)}\"", intent = "warn: tell the player what I believe",
+                announce = ClaimText.Describe(claim, c.tools.world),
+            };
+            warn.plan.Add(new AgentActionRequest { tool = AgentTool.ShareInformation, targetId = player, claim = claim, intent = warn.intent });
+            warn.effects.honesty = 0.2f;
+            warn.effects.relationship = 0.3f * trust;
+            add(warn);
         }
 
         // ================================================================== plan helpers

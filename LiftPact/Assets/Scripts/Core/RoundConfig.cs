@@ -16,6 +16,9 @@ namespace LiftPact.Core
         [Tooltip("Random +/- range added to every initial relationship bias (trust points).")]
         [Range(0, 30)] public int relationshipJitter = 10;
 
+        [Tooltip("The floor seals after this many seconds; the countdown appears from 3:00.")]
+        public float roundSeconds = 720f;
+
         [Tooltip("Write the JSONL research log to disk.")]
         public bool writeLogsToDisk = true;
     }

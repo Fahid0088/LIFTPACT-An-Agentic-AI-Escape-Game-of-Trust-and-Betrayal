@@ -69,3 +69,14 @@ def test_contract_schema_is_exported_and_current():
     assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(built, sort_keys=True)), \
         "contract/schema.json is stale: run python -m app.export_schema"
     assert DecideResponse.model_json_schema()["title"] == "DecideResponse"
+
+
+def test_contract_fields_and_samples_are_current():
+    """Unity's contract tests read fields.json and samples/*.json; both must match the models."""
+    root = Path(__file__).resolve().parents[1] / "contract"
+    assert json.loads((root / "fields.json").read_text(encoding="utf-8")) == export_schema.build_fields(), \
+        "contract/fields.json is stale: run python -m app.export_schema"
+    built = export_schema.build_samples()
+    for name, pair in built.items():
+        on_disk = json.loads((root / "samples" / f"{name}.response.json").read_text(encoding="utf-8"))
+        assert on_disk == pair["response"], f"samples/{name}.response.json is stale: run python -m app.export_schema"

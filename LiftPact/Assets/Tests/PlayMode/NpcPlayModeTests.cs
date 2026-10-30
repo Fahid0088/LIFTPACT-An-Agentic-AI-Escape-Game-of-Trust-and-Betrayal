@@ -23,6 +23,7 @@ namespace LiftPact.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            Application.targetFrameRate = -1;
             RoundManager.SeedOverride = null;
         }
 
@@ -44,6 +45,10 @@ namespace LiftPact.Tests
             Assert.AreEqual(5, AgentController.All.Count, "five NPCs expected");
             var spawn = AgentController.All.ToDictionary(a => a.AgentId, a => a.transform.position);
 
+            // Routine choices depend on the frame step (NavMesh arrival / stuck timing). Batch mode runs uncapped
+            // (~5000 fps), which no player sees: cap at a normal 60 fps so the check measures behaviour, not timing.
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
             Time.timeScale = 4f;
             float end = Time.realtimeSinceStartup + 15f; // ~60 game seconds
             var locked = new HashSet<string> { "Generator", "Security" };
@@ -60,6 +65,7 @@ namespace LiftPact.Tests
 
             int moved = AgentController.All.Count(a => Vector3.Distance(a.transform.position, spawn[a.AgentId]) > 1f);
             Assert.GreaterOrEqual(moved, 3, "most NPCs should have walked somewhere");
+            Application.targetFrameRate = -1;
             int multiStop = AgentController.All.Count(a => a.GetComponent<NpcRoutine>().DestinationHistory.Count >= 2);
             Assert.GreaterOrEqual(multiStop, 3, "most NPCs should have chosen more than one destination");
         }

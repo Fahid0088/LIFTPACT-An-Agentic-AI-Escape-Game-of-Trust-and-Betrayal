@@ -10,6 +10,14 @@ namespace LiftPact.Agents
     {
         public static event Action<string, string> Said;
         public static void Raise(string speakerId, string text) => Said?.Invoke(speakerId, text);
+
+        /// <summary>An NPC wants to talk to the player (NPC initiative); the dialogue UI decides whether to offer it.</summary>
+        public static event Action<ConversationRequest> ConversationRequested;
+        public static void RaiseConversationRequest(ConversationRequest r) => ConversationRequested?.Invoke(r);
+
+        /// <summary>A Vote tool call (agent, target, Support/Reject): the finale logs it next to the computed vote.</summary>
+        public static event Action<string, string, string> VoteRequested;
+        public static void RaiseVoteRequest(string agent, string target, string vote) => VoteRequested?.Invoke(agent, target, vote);
     }
 
     /// <summary>The NPC's physical side for the brain: NavMesh movement, idle routine on/off, speech bubble.</summary>
@@ -37,6 +45,9 @@ namespace LiftPact.Agents
             if (speechBubble != null && speechBubble.gameObject.activeSelf && Time.time > hideBubbleAt)
                 speechBubble.gameObject.SetActive(false);
         }
+
+        /// <summary>Turn toward a point (the player, in a dialogue).</summary>
+        public void FaceTowards(Vector3 point) => mover.FaceTowards(point);
 
         public Vector3 Position => transform.position;
         public bool CanReach(Vector3 destination) => mover.CanReach(destination);

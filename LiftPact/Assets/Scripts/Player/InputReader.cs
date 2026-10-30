@@ -39,6 +39,9 @@ namespace LiftPact.Player
         public static bool FlashlightTogglePressed => Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
         public static bool LedgerPressed => Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame;
         public static bool ExportPressed => Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame;
+        public static bool DismissPressed => Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
+        public static bool SkipPressed => Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        public static bool ResearchTogglePressed => Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame;
         /// <summary>Held to free the mouse for debug panels (Agent Inspector).</summary>
         public static bool DebugCursorHeld => Keyboard.current != null && Keyboard.current.leftAltKey.isPressed;
         public static Vector2 PointerPosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
@@ -74,6 +77,9 @@ namespace LiftPact.Player
         public static bool FlashlightTogglePressed => Input.GetKeyDown(KeyCode.F);
         public static bool LedgerPressed => Input.GetKeyDown(KeyCode.L);
         public static bool ExportPressed => Input.GetKeyDown(KeyCode.F9);
+        public static bool DismissPressed => Input.GetKeyDown(KeyCode.Q);
+        public static bool SkipPressed => Input.GetKeyDown(KeyCode.Space);
+        public static bool ResearchTogglePressed => Input.GetKeyDown(KeyCode.F10);
         public static bool DebugCursorHeld => Input.GetKey(KeyCode.LeftAlt);
         public static Vector2 PointerPosition => Input.mousePosition;
         public static int NumberPressed

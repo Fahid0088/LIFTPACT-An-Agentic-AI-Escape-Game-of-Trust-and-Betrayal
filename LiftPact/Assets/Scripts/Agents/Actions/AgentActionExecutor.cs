@@ -115,6 +115,11 @@ namespace LiftPact.Agents.Actions
                     if (claim == null) return ToolResult.Fail(FailureKind.PreconditionFailed, reason);
                     // Engine-only bookkeeping: an intentional falsehood is a lie (agents never see this log).
                     ctx.exchange.LogIfLie(self, claim, r.intent);
+                    if (r.targetId == CharacterIdentity.PlayerId && r.intent != null && r.intent.StartsWith("warn"))
+                        ctx.onRequestConversation?.Invoke(new ConversationRequest
+                        {
+                            npcId = self, opener = $"A word of warning: {ctx.exchange.Describe(claim)}.", reason = "wants to warn you"
+                        });
                     return ToolResult.Ok(claim.claimId);
                 }
 
@@ -141,13 +146,9 @@ namespace LiftPact.Agents.Actions
                     return ToolResult.Ok();
 
                 case AgentTool.Vote:
-                    ctx.bus.Publish(new WorldEvent
-                    {
-                        type = WorldEventType.VoteCast, actorId = self, targetId = r.targetId, detail = r.vote, isPublic = true,
-                        roomId = world.GetCharacterRoom(self), witnesses = world.AllCharacters.ToList(),
-                        description = $"{world.GetDisplayName(self)} voted {r.vote} for {world.GetDisplayName(r.targetId)}."
-                    });
-                    return ToolResult.Ok();
+                    // A request only: S_i decides the vote and the finale casts it (a disagreement is logged).
+                    ctx.onVoteRequest?.Invoke(self, r.targetId, r.vote);
+                    return ToolResult.Ok("vote requested");
             }
             return ToolResult.Fail(FailureKind.InvalidAction, "Unknown tool.");
         }
@@ -173,7 +174,14 @@ namespace LiftPact.Agents.Actions
             var responder = ctx.responders?.Invoke(r.targetId);
             if (responder == null)
             {
-                Say(self, $"Could you give me the {item}?");    // the player decides by actually giving it
+                // The player decides by actually giving it (or, in a dialogue, on the offer card).
+                string line = offer.IsSale ? $"The {item} is yours if you back me for a seat." : $"Could you give me the {item}?";
+                Say(self, line);
+                ctx.onRequestConversation?.Invoke(new ConversationRequest
+                {
+                    npcId = self, opener = line, offer = offer,
+                    reason = offer.IsSale ? "wants your vote" : $"wants the {item}"
+                });
                 return ToolResult.Ok("asked the player");
             }
 

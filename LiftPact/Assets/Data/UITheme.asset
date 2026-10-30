@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13943e30e1433bb4188684b78af4526c, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.UI.UITheme
+  titleFont: {fileID: 11400000, guid: 333b1b20dc70fd2448bc62958623f90b, type: 2}
+  subtitleFont: {fileID: 11400000, guid: cafb13c0f19eb2e4ab017145368894a2, type: 2}
+  labelFont: {fileID: 11400000, guid: 429034b242617d14e975b1908222fe7a, type: 2}
+  bodyFont: {fileID: 0}
+  brass: {r: 0.7882353, g: 0.63529414, b: 0.15294118, a: 1}
+  cream: {r: 0.92941177, g: 0.8901961, b: 0.8, a: 1}
+  oxblood: {r: 0.41960785, g: 0.11764706, b: 0.14117648, a: 1}
+  emerald: {r: 0.12156863, g: 0.36078432, b: 0.2901961, a: 1}
+  midnight: {r: 0.07058824, g: 0.078431375, b: 0.10980392, a: 1}
+  emergencyRed: {r: 1, g: 0.2901961, b: 0.23921569, a: 1}
+  safeGreen: {r: 0.4862745, g: 1, b: 0.6039216, a: 1}
+  ink: {r: 0.105882354, g: 0.101960786, b: 0.09019608, a: 1}
+  mutedInk: {r: 0.2901961, g: 0.26666668, b: 0.21176471, a: 1}
+  titleSize: 40
+  subtitleSize: 32
+  labelSize: 22
+  bodySize: 22
+  smallSize: 18
+  safeMargin: 16
+  padding: 14
+  spacing: 8
+  panelWidth: 600
+  click: {fileID: 8300000, guid: 6b6876b714623b143be444c53e704fb5, type: 3}
+  open: {fileID: 8300000, guid: 99bbd629727d7614b801e3dac3c903b3, type: 3}
+  close: {fileID: 8300000, guid: 2803d9452c7df694c931673f4dfff85f, type: 3}
+  confirm: {fileID: 8300000, guid: 58e6c7989aa212840a9d5258d4b142ff, type: 3}
+  refuse: {fileID: 8300000, guid: 3813fda99adb66e4faa3a131bab5ff97, type: 3}
+  stamp: {fileID: 8300000, guid: accf99d54b3b9c14584beaa73e66aaa4, type: 3}
+  attention: {fileID: 8300000, guid: b2a29f02ea22cff4c9e1240347a4ab0e, type: 3}
+  volume: 0.6
+  reduceMotion: 0

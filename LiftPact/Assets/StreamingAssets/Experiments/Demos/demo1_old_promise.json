@@ -1,0 +1,59 @@
+{
+  "id": "demo1_old_promise",
+  "title": "Old promise remembered",
+  "lookFor": "A promise made early is still in the ledger long after, with its verdict. See who answers correctly, and the top reason on the vote.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 150,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 100,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "give",
+      "to": "$b",
+      "item": "elevator_fuse",
+      "key": "kept_gift",
+      "kept": "p1",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 70
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    }
+  ]
+}

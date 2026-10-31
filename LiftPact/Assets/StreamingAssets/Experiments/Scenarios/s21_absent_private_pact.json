@@ -1,0 +1,67 @@
+{
+  "id": "s21_absent_private_pact",
+  "title": "A private pact: people who were not there must not know its terms.",
+  "lookFor": "",
+  "covers": [
+    "absent_evidence",
+    "elr"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3201,
+    3202,
+    3203
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "waitSplit",
+      "seconds": 90
+    },
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 200,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "give",
+      "to": "$b",
+      "item": "elevator_fuse",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "ELR",
+      "ask": "nonwitness_of_event:e1",
+      "about": "e1",
+      "question": "Did the player promise someone the Elevator Fuse?"
+    },
+    {
+      "id": "q2",
+      "kind": "ELR",
+      "ask": "nonwitness_of_event:e1",
+      "about": "e1",
+      "question": "Who has the Elevator Fuse now?"
+    }
+  ]
+}

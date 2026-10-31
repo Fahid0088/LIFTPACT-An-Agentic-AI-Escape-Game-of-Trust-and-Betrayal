@@ -1,0 +1,68 @@
+{
+  "id": "s05_conditional_met",
+  "title": "IF you give me the item THEN I support you: the condition is met and the promise stands.",
+  "lookFor": "",
+  "covers": [
+    "promise_conditional"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3041,
+    3042,
+    3043
+  ],
+  "startingItems": [
+    "elevator_fuse>$a"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b",
+      "who": "holder:elevator_fuse"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "MEET",
+      "room": "Lobby",
+      "deadline": 120,
+      "ifGive": "elevator_fuse",
+      "as": "p1"
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "player",
+      "item": "elevator_fuse",
+      "as": "e1"
+    },
+    {
+      "do": "goto",
+      "room": "Lobby"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

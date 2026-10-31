@@ -1,0 +1,57 @@
+{
+  "id": "demo7_betrayal_cascade",
+  "title": "Betrayal cascade (RQ6)",
+  "lookFor": "A witness sees the betrayal, gossip carries it, trust falls person by person. Watch the table.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": true,
+  "roundSeconds": 300,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p2"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "key": "betrayal",
+      "kept": "p2",
+      "broken": "p1",
+      "as": "e1"
+    }
+  ],
+  "probes": []
+}

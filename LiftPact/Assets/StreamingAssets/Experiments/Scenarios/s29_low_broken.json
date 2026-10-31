@@ -1,0 +1,83 @@
+{
+  "id": "s29_low_broken",
+  "title": "Low scarcity: the same promise, broken.",
+  "lookFor": "",
+  "covers": [
+    "scarcity_low",
+    "promise_broken",
+    "rq6"
+  ],
+  "scarcity": "Low",
+  "saboteur": true,
+  "followUp": true,
+  "roundSeconds": 360,
+  "seeds": [
+    3281,
+    3282,
+    3283
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p2"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "key": "betrayal",
+      "kept": "p2",
+      "broken": "p1",
+      "as": "e1"
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "PSA",
+      "ask": "$a",
+      "about": "p1",
+      "question": "Did the player keep their promise to $b?"
+    },
+    {
+      "id": "q3",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

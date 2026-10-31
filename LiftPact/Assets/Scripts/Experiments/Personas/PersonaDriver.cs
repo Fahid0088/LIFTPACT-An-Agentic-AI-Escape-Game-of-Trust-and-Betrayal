@@ -60,6 +60,11 @@ namespace LiftPact.Experiments.Personas
 
         private Persona persona;
 
+        /// <summary>Set by ScriptedPersona's "probe" step and at the end of a script; ExperimentDirector asks them.</summary>
+        public event Action<ScriptedPersona, string> ProbesRequested;
+        public void ProbesDue(ScriptedPersona script, string only) => ProbesRequested?.Invoke(script, only);
+        public ScriptedPersona Script => persona as ScriptedPersona;
+
         public void Begin(PersonaKind kind, RoundManager round)
         {
             Kind = kind;
@@ -138,10 +143,10 @@ namespace LiftPact.Experiments.Personas
         // ================================================================== engine moves (logged)
 
         /// <summary>PromiseSystem.Propose → the NPC's own decision → Accept / Reject (exactly what the Pact menu does).</summary>
-        public PromiseRecord Pact(string target, CommitmentTerm term, string kind = "pact")
+        public PromiseRecord Pact(string target, CommitmentTerm term, string kind = "pact", CommitmentTerm antecedent = null)
         {
             var promises = Round.Promises;
-            var p = promises.Propose(Me, target, term, null, null, PromiseSource.PlayerUI, out var reason);
+            var p = promises.Propose(Me, target, term, antecedent, null, PromiseSource.PlayerUI, out var reason);
             bool accepted = false;
             if (p != null)
             {

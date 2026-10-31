@@ -23,6 +23,7 @@ namespace LiftPact.DebugTools
             if (theme != null) DebugSkin.Font = theme.debugFont;
             panels = new MonoBehaviour[] { GetComponent<WorldDebugPanel>(), GetComponent<AgentInspector>(), GetComponent<TellDebugMenu>(), GetComponent<PactMenu>() };
             Apply(ResearchMode.Enabled);
+            if (!Application.isBatchMode) gameObject.AddComponent<LiftPact.Experiments.DemoDirector>();
         }
 
         private void Update()

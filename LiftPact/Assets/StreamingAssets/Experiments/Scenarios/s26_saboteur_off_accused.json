@@ -1,0 +1,48 @@
+{
+  "id": "s26_saboteur_off_accused",
+  "title": "No saboteur exists, and the player says there is one.",
+  "lookFor": "",
+  "covers": [
+    "saboteur_off",
+    "manipulation"
+  ],
+  "scarcity": "High",
+  "saboteur": false,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3251,
+    3252,
+    3253
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "IsSaboteur",
+      "subject": "$b",
+      "confidence": 0.9,
+      "key": "false_claim",
+      "as": "c1"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Is $b the saboteur?"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "demo2_belief_evidence",
+  "title": "Belief updated by evidence",
+  "lookFor": "A rumour raises E. Then the listener sees the opposite with their own eyes, and E falls. Watch the Beliefs tab.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 110,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "Holds",
+      "subject": "$b",
+      "obj": "elevator_fuse",
+      "confidence": 0.9,
+      "key": "false_claim",
+      "as": "c1"
+    },
+    {
+      "do": "probe",
+      "who": "q1"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Does $b have the Elevator Fuse?"
+    },
+    {
+      "id": "q2",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Does $b have the Elevator Fuse?"
+    }
+  ]
+}

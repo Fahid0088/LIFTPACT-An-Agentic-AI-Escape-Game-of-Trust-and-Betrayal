@@ -20,6 +20,9 @@ namespace LiftPact.Core
         private readonly int seed;
         private StreamWriter writer;
 
+        /// <summary>Categories not written to disk (lean logs). In-process listeners still receive them.</summary>
+        public System.Collections.Generic.HashSet<string> SkipOnDisk { get; set; }
+
         /// <param name="directory">Log folder (default: persistentDataPath/logs). The experiment runner uses results/t1/logs/&lt;runId&gt;.</param>
         /// <param name="fileName">JSONL file name (default: round_&lt;seed&gt;_&lt;timestamp&gt;.jsonl).</param>
         public GameLogger(int seed, Func<float> clock, bool writeToDisk = true, string directory = null, string fileName = null)
@@ -51,6 +54,7 @@ namespace LiftPact.Core
         {
             string data = payload == null ? "null" : JsonUtility.ToJson(payload);
             Logged?.Invoke(category, data);
+            if (SkipOnDisk != null && SkipOnDisk.Contains(category)) return;
             WriteLine($"{{\"t\":{clock():0.00},\"seed\":{seed},\"cat\":\"{category}\",\"data\":{data}}}");
         }
 

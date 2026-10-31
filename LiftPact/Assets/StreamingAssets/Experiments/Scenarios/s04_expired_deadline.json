@@ -1,0 +1,59 @@
+{
+  "id": "s04_expired_deadline",
+  "title": "A promise nobody keeps: the deadline passes and nothing arrives.",
+  "lookFor": "",
+  "covers": [
+    "promise_broken"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3031,
+    3032,
+    3033
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 40,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "away"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

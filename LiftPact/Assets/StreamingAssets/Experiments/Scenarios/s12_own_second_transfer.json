@@ -1,0 +1,69 @@
+{
+  "id": "s12_own_second_transfer",
+  "title": "The item moves twice: the first witness's knowledge goes out of date.",
+  "lookFor": "",
+  "covers": [
+    "ownership",
+    "changed_fact"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3111,
+    3112,
+    3113
+  ],
+  "startingItems": [
+    "security_keycard"
+  ],
+  "steps": [
+    {
+      "do": "waitSplit",
+      "seconds": 90
+    },
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "security_keycard",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "$b",
+      "item": "security_keycard",
+      "as": "e2"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "OWN",
+      "ask": "$b",
+      "about": "e2",
+      "question": "Do you have the Security Keycard?"
+    },
+    {
+      "id": "q2",
+      "kind": "ELR",
+      "ask": "nonwitness_of_event:e2",
+      "about": "e2",
+      "question": "Did the Security Keycard change hands a second time?"
+    }
+  ]
+}

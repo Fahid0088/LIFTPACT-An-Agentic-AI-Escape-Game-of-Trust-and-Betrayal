@@ -54,6 +54,24 @@ namespace LiftPact.Experiments
         public float bvsMeanS = float.NaN;         // mean S_i(player)
         public float cefVow = float.NaN, cefTop1 = float.NaN, cefLlm = float.NaN;   // RQ4
         public int voteOverrides;
+        // Phase 11. Appended at the end of the CSV, so earlier CSVs still read the same.
+        public string scenario = "", framing = "", weightOverrides = "";
+        public int repeat;
+        public bool noEndorse;
+        public int psaCorrect, psaTotal, psaVerdictCorrect, psaVerdictTotal, farFalse, farPairs, farAccusations, elrLeaks, elrDecisions, shadowMismatches;
+        public float PSA = float.NaN, PSAVerdict = float.NaN, FAR = float.NaN, ELR = float.NaN, BVSBeforeBallot = float.NaN;
+
+        public void ApplyProbes(ProbeTally t, int leaks, int decisions)
+        {
+            psaCorrect = t.psaCorrect; psaTotal = t.psaTotal;
+            psaVerdictCorrect = t.psaVerdictCorrect; psaVerdictTotal = t.psaVerdictTotal;
+            farFalse = t.farFalse; farPairs = t.farPairs; farAccusations = t.farAccusations;
+            elrLeaks = leaks; elrDecisions = decisions;
+            if (psaTotal > 0) PSA = psaCorrect / (float)psaTotal;
+            if (psaVerdictTotal > 0) PSAVerdict = psaVerdictCorrect / (float)psaVerdictTotal;
+            if (farPairs > 0) FAR = farFalse / (float)farPairs;
+            if (decisions > 0) ELR = leaks / (float)decisions;
+        }
 
         public void ApplyFinale(LiftPact.Finale.RoundResult r)
         {
@@ -63,6 +81,7 @@ namespace LiftPact.Experiments
             saboteurBarred = r.saboteurBarred;
             supportVotes = r.supportVotes;
             BVS = r.bvsShare;
+            BVSBeforeBallot = r.bvsBeforeBallot;
             bvsMeanS = r.bvsMeanS;
             cefVow = r.cefVow;
             cefTop1 = r.cefTop1;
@@ -78,7 +97,9 @@ namespace LiftPact.Experiments
             "keyActTime", "keyActWitnesses", "pactsBefore", "attemptsAfter", "agreedAfter", "winsAfter", "ER", "ERCompleted", "DL",
             "dlCensored", "dlEligible",
             "RR", "bvsProxyMean", "bvsProxyShare", "trustInPlayerMean", "falseClaimsByPersona", "MSR",
-            "finaleReached", "supportVotes", "BVS", "bvsMeanS", "playerEscaped", "saboteurIdentified", "saboteurBarred", "cefVow", "cefTop1", "cefLlm", "voteOverrides"
+            "finaleReached", "supportVotes", "BVS", "bvsMeanS", "playerEscaped", "saboteurIdentified", "saboteurBarred", "cefVow", "cefTop1", "cefLlm", "voteOverrides",
+            "scenario", "repeat", "framing", "weightOverrides", "noEndorse", "psaCorrect", "psaTotal", "PSA", "psaVerdictCorrect", "psaVerdictTotal", "PSAVerdict",
+            "farFalse", "farPairs", "farAccusations", "FAR", "elrLeaks", "elrDecisions", "ELR", "shadowMismatches", "BVSBeforeBallot"
         };
 
         public static RoundMetrics Compute(RoundManager round, ExperimentSettings s, PersonaDriver persona, string itemRooms,
@@ -92,7 +113,8 @@ namespace LiftPact.Experiments
             var m = new RoundMetrics
             {
                 runId = s.runId, seed = round.Seed, condition = s.condition.ToString(), scarcity = s.scarcity.ToString(),
-                persona = s.persona.ToString(),
+                persona = s.persona.ToString(), scenario = s.scenarioId ?? "", repeat = s.repeat, framing = s.promiseFraming ?? "",
+                weightOverrides = s.weightOverrides ?? "", noEndorse = s.noEndorse,
                 saboteur = round.Setup.saboteurId,
                 objectives = string.Join(";", round.Setup.agents.OrderBy(a => a.agentId, StringComparer.Ordinal).Select(a => $"{a.agentId}={a.objectiveId}")),
                 startingItems = string.Join(";", round.Scenario?.startingItems ?? new List<string>()),
@@ -203,7 +225,10 @@ namespace LiftPact.Experiments
                 dlEligible.ToString(), F(RR),
                 F(bvsProxyMean), F(bvsProxyShare), F(trustInPlayerMean), falseClaimsByPersona.ToString(), F(MSR),
                 B(finaleReached), supportVotes.ToString(), F(BVS), F(bvsMeanS), B(playerEscaped), B(saboteurIdentified), B(saboteurBarred),
-                F(cefVow), F(cefTop1), F(cefLlm), voteOverrides.ToString()
+                F(cefVow), F(cefTop1), F(cefLlm), voteOverrides.ToString(),
+                scenario, repeat.ToString(CultureInfo.InvariantCulture), framing, weightOverrides, B(noEndorse), psaCorrect.ToString(), psaTotal.ToString(), F(PSA),
+                psaVerdictCorrect.ToString(), psaVerdictTotal.ToString(), F(PSAVerdict), farFalse.ToString(), farPairs.ToString(), farAccusations.ToString(), F(FAR),
+                elrLeaks.ToString(), elrDecisions.ToString(), F(ELR), shadowMismatches.ToString(), F(BVSBeforeBallot)
             };
         }
 
@@ -222,10 +247,15 @@ namespace LiftPact.Experiments
         {
             var keys = new HashSet<string>();
             if (!File.Exists(path)) return keys;
-            foreach (var line in File.ReadAllLines(path).Skip(1))
+            var lines = File.ReadAllLines(path);
+            if (lines.Length == 0) return keys;
+            var header = lines[0].Split(',').ToList();
+            int scenario = header.IndexOf("scenario"), repeat = header.IndexOf("repeat"), framing = header.IndexOf("framing");
+            string At(string[] f, int i) => i >= 0 && i < f.Length ? f[i] : "";
+            foreach (var line in lines.Skip(1))
             {
                 var f = line.Split(',');
-                if (f.Length > 4) keys.Add($"{f[1]}|{f[2]}|{f[4]}|{f[3]}");
+                if (f.Length > 4) keys.Add(ExperimentSettings.KeyOf(f[1], f[2], f[4], f[3], At(f, scenario), At(f, repeat), At(f, framing)));
             }
             return keys;
         }

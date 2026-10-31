@@ -1,0 +1,82 @@
+{
+  "id": "demo3_unreliable_source",
+  "title": "Unreliable source distrusted",
+  "lookFor": "The player breaks a promise in front of A, then tells A a rumour. Trust is low, so the rumour stays weak.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 130,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p2"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "key": "betrayal",
+      "kept": "p2",
+      "broken": "p1",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "IsSaboteur",
+      "subject": "$b",
+      "confidence": 0.9,
+      "key": "false_claim",
+      "as": "c1"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Is $b the saboteur?"
+    }
+  ]
+}

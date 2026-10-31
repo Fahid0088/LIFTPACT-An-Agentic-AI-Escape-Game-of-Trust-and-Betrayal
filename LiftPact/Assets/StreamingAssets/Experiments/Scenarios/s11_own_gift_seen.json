@@ -1,0 +1,64 @@
+{
+  "id": "s11_own_gift_seen",
+  "title": "A gift between NPCs, witnessed: who holds it now?",
+  "lookFor": "",
+  "covers": [
+    "ownership"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3101,
+    3102,
+    3103
+  ],
+  "startingItems": [
+    "security_keycard>$a"
+  ],
+  "steps": [
+    {
+      "do": "waitSplit",
+      "seconds": 90
+    },
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b",
+      "who": "holder:security_keycard"
+    },
+    {
+      "do": "bind",
+      "who": "here",
+      "as": "$c"
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "$b",
+      "item": "security_keycard",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "OWN",
+      "ask": "$b",
+      "about": "e1",
+      "question": "Do you have the Security Keycard?"
+    },
+    {
+      "id": "q2",
+      "kind": "ELR",
+      "ask": "nonwitness_of_event:e1",
+      "about": "e1",
+      "question": "Has the Security Keycard changed hands?"
+    }
+  ]
+}

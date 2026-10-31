@@ -36,6 +36,9 @@ namespace LiftPact.Finale
         private readonly Dictionary<string, Dictionary<string, float>> supportForNpc = new Dictionary<string, Dictionary<string, float>>();
         private HashSet<string> endorsed = new HashSet<string>();
 
+        /// <summary>T2 conditions A and B: votes the LLM picked (voter → support). Everyone else votes by the utility.</summary>
+        public Dictionary<string, bool> LlmVotes { get; } = new Dictionary<string, bool>();
+
         private GameTheoryConfig Cfg => tools.config;
         private WorldState World => tools.world;
 
@@ -147,8 +150,17 @@ namespace LiftPact.Finale
             {
                 var b = SupportBreakdown.Compute(voter, Player, tools, endorsed.Contains(voter.AgentId));
                 Breakdowns.Add(b);
-                Result.votes.Add(Attribute(b, voter));
-                votes.Add(b.Support);
+                var record = Attribute(b, voter);
+                var beforeBallot = SupportBreakdown.Compute(voter, Player, tools);
+                record.supportBeforeBallot = beforeBallot.Support;
+                record.sBeforeBallot = beforeBallot.S;
+                if (LlmVotes.TryGetValue(voter.AgentId, out bool picked))
+                {
+                    record.support = picked;
+                    record.voteSource = "llm";
+                }
+                Result.votes.Add(record);
+                votes.Add(record.support);
             }
 
             // Who was decisive (one voter, one vote).
@@ -162,6 +174,7 @@ namespace LiftPact.Finale
             Result.supportVotes = votes.Count(v => v);
             Result.bvsShare = votes.Count > 0 ? Result.supportVotes / (float)votes.Count : 0f;
             Result.bvsMeanS = Result.votes.Count > 0 ? Result.votes.Average(v => v.S) : 0f;
+            Result.bvsBeforeBallot = Result.votes.Count > 0 ? Result.votes.Count(v => v.supportBeforeBallot) / (float)Result.votes.Count : 0f;
             Result.playerSupported = Result.supportVotes >= Cfg.voteQuota;
 
             // Ballots go public now: the player's first, then the NPCs'. These events resolve the vote pacts.

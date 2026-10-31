@@ -23,6 +23,7 @@ Metric definitions (MasterPrompts/01 section 5):
 """
 import argparse
 import glob
+import gzip
 import json
 import math
 import os
@@ -54,7 +55,8 @@ RNG_SEED = 20261029
 # ------------------------------------------------------------------ logs
 
 def read_jsonl(path):
-    with open(path, encoding="utf-8") as f:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
@@ -115,7 +117,7 @@ def rq6_from_log(path):
 
 # JsonUtility writes enums as their integer index
 CONDITIONS = ["A", "B", "C", "C_M1", "C_M2", "C_M3"]
-PERSONAS = ["None", "Honest", "Betrayer", "Manipulator", "FreeRider", "Detective"]
+PERSONAS = ["None", "Honest", "Betrayer", "Manipulator", "FreeRider", "Detective", "Scripted"]
 SCARCITIES = ["Low", "High"]
 
 

@@ -24,6 +24,9 @@ namespace LiftPact.Agents.Memory
             return memory.HasMemoryOfEvent(eventId) || eventsLearnedFromClaims.Contains(eventId);
         }
 
+        /// <summary>The event reached this agent through a claim (never true for one it merely perceived).</summary>
+        public bool LearnedFromClaim(string eventId) => !string.IsNullOrEmpty(eventId) && eventsLearnedFromClaims.Contains(eventId);
+
         /// <summary>Phase 3: called when a received claim refers to a concrete event.</summary>
         public void RegisterLearnedFromClaim(string eventId)
         {

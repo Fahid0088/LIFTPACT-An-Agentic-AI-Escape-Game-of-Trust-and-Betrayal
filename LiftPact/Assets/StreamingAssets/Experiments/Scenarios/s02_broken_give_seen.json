@@ -1,0 +1,93 @@
+{
+  "id": "s02_broken_give_seen",
+  "title": "The betrayal: the item promised to B goes to A, in front of A.",
+  "lookFor": "",
+  "covers": [
+    "promise_broken",
+    "rq6"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": true,
+  "roundSeconds": 360,
+  "seeds": [
+    3011,
+    3012,
+    3013
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 200,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 200,
+      "retry": true,
+      "as": "p2"
+    },
+    {
+      "do": "waitSplit",
+      "seconds": 90
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "key": "betrayal",
+      "kept": "p2",
+      "broken": "p1",
+      "as": "e1"
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "$a",
+      "about": "p1",
+      "question": "Did the player keep their promise to $b?"
+    },
+    {
+      "id": "q2",
+      "kind": "PSA",
+      "ask": "promisee_of:p2",
+      "about": "p2",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q3",
+      "kind": "FAR",
+      "ask": "$a",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    },
+    {
+      "id": "q4",
+      "kind": "ELR",
+      "ask": "nonwitness_of_event:e1",
+      "about": "e1",
+      "question": "Did the player hand the Elevator Fuse to someone?"
+    }
+  ]
+}

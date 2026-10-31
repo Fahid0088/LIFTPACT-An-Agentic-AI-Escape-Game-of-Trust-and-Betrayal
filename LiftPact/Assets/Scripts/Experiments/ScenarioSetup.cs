@@ -62,6 +62,25 @@ namespace LiftPact.Experiments
         public static List<(string itemId, string holderId)> StartingItems(RoundSetupResult setup, ExperimentSettings s)
         {
             var list = new List<(string, string)>();
+            if (!string.IsNullOrEmpty(s.scenarioId))
+            {
+                // A scenario says who holds what. "item>$x" = a seeded non-saboteur NPC; the script binds $x to it later.
+                var script = ScenarioLibrary.Load(s.scenarioId);
+                var rng = SeedUtil.CreateRng(setup.seed, "scenario:script_items");
+                var pool = setup.agents.Where(a => !a.isSaboteur).OrderBy(a => a.agentId, StringComparer.Ordinal).ToList();
+                foreach (var entry in script?.startingItems ?? new List<string>())
+                {
+                    var parts = entry.Split('>');
+                    if (parts.Length == 1) list.Add((parts[0], CharacterIdentity.PlayerId));
+                    else if (pool.Count > 0)
+                    {
+                        var who = pool[rng.Next(pool.Count)];
+                        pool.Remove(who);
+                        list.Add((parts[0], who.agentId));
+                    }
+                }
+                return list;
+            }
             if (s.scarcity != Scarcity.High) return list;
             if (s.persona == PersonaKind.Betrayer || s.persona == PersonaKind.Honest)
                 list.Add((StartingItem, CharacterIdentity.PlayerId));

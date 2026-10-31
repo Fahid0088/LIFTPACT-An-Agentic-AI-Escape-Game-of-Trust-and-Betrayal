@@ -93,6 +93,8 @@ class Settings:
     budget_experiment_usd: float = field(default_factory=lambda: _float("DAILY_BUDGET_EXPERIMENT_USD", 10.0))
     kill_switch: bool = field(default_factory=lambda: _bool("KILL_SWITCH", False))
     cache_size: int = field(default_factory=lambda: _int("CACHE_SIZE", 2048))
+    # Experiments: answers kept on disk per session, so a crashed run resumes without paying twice (empty = off).
+    resume_cache_file: str = field(default_factory=lambda: os.getenv("RESUME_CACHE_FILE", ""))
     cors_origins: str = field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*"))
 
     prices: Dict[str, Tuple[float, float]] = field(default_factory=lambda: {

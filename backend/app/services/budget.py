@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as _dt
 import hashlib
 import json
+import sqlite3
 import threading
 import time
 from collections import OrderedDict, defaultdict, deque
@@ -60,6 +61,33 @@ class RateLimiter:
                 return False
             q.append(now)
             return True
+
+
+class ResumeCache:
+    """Experiment answers on disk (SQLite), keyed by session as well as prompt. A round that crashed and is run again gets the same
+    answers without paying twice. Two repeats have different sessions, so they stay independent samples."""
+
+    def __init__(self, path: str):
+        self.path = path
+        self._lock = threading.Lock()
+        self._db = sqlite3.connect(path, check_same_thread=False) if path else None
+        if self._db:
+            self._db.execute("CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            self._db.commit()
+
+    def get(self, key: str):
+        if not self._db:
+            return None
+        with self._lock:
+            row = self._db.execute("SELECT value FROM answers WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def put(self, key: str, value: str) -> None:
+        if not self._db:
+            return
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO answers (key, value) VALUES (?, ?)", (key, value))
+            self._db.commit()
 
 
 class LRUCache:

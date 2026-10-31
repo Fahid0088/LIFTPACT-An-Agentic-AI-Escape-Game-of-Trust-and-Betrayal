@@ -91,12 +91,16 @@ namespace LiftPact.Core
             if (Experiment != null)
             {
                 FilePrefix = $"{Experiment.runId}_{Experiment.condition}_{Experiment.persona}_{Experiment.scarcity}_s{Seed}";
+                if (!string.IsNullOrEmpty(Experiment.scenarioId))
+                    FilePrefix += $"_{Experiment.scenarioId}_r{Experiment.repeat}_{Experiment.promiseFraming}";
                 if (!string.IsNullOrEmpty(Experiment.outputDir)) logDir = Path.Combine(Experiment.outputDir, "logs", Experiment.runId);
             }
             // The menu's frozen hotel is scenery, not a round: nothing about it goes in the logs.
             bool scenery = GameFlow.InMenu;
             Logger = new GameLogger(Seed, () => GameTime, !scenery && (config == null || config.writeLogsToDisk), logDir,
                                     Experiment != null ? FilePrefix + ".jsonl" : null);
+            if (Experiment != null && Experiment.leanLogs)
+                Logger.SkipOnDisk = new System.Collections.Generic.HashSet<string> { "decision", "action", "memory", "npc_move" };
             if (Experiment != null) Logger.Log("experiment", Experiment);
             Events = new WorldEventBus(() => GameTime);
             World = new WorldState(Events);
@@ -113,7 +117,7 @@ namespace LiftPact.Core
                 Logger.Log("scenario", Scenario);
             }
             Logger.Log("round_setup", Setup);
-            if (!scenery) Logger.WriteJsonFile($"{FilePrefix}_setup.json", Setup);
+            if (!scenery && Experiment?.leanLogs != true) Logger.WriteJsonFile($"{FilePrefix}_setup.json", Setup);
             Exchange = new InformationExchange(World, Events, Logger, () => Setup.saboteurId);
             Promises = new PromiseSystem(World, Events, Exchange, Logger, () => GameTime, LiftPact.Core.Experiment.Ablations.promises);
             if (Experiment != null) gameObject.AddComponent<ExperimentDirector>();
@@ -123,10 +127,11 @@ namespace LiftPact.Core
                       $". Log: {Logger.LogFilePath}");
         }
 
-        /// <summary>Calm mode: this round's config without the saboteur. Experiments always use the asset as it is.</summary>
+        /// <summary>Calm mode (or a saboteur-off scenario): this round's config without the saboteur. Otherwise the asset as it is.</summary>
         private RoundConfig SetupConfig()
         {
-            if (Experiment != null || !GameFlow.CalmMode || config == null) return config;
+            bool off = Experiment != null ? Experiment.saboteurOff : GameFlow.CalmMode;
+            if (!off || config == null) return config;
             var calm = Instantiate(config);
             calm.enableSaboteur = false;
             return calm;

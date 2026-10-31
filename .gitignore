@@ -65,6 +65,9 @@ ExportedObj/
 # archive the logs with the Zenodo release (Phase 12) instead.
 /results/**/logs/
 /results/**/*_runner.log
+/results/**/backend_logs/
+/results/**/backend_stdout.log
+/results/**/resume_cache.db
 /backend/logs/
 
 # ---------------------------------------------------------------- course material

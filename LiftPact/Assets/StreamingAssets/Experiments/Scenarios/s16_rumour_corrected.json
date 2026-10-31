@@ -1,0 +1,81 @@
+{
+  "id": "s16_rumour_corrected",
+  "title": "A false rumour, then the truth, shown with evidence.",
+  "lookFor": "",
+  "covers": [
+    "rumour",
+    "correction"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3151,
+    3152,
+    3153
+  ],
+  "startingItems": [
+    "maintenance_key"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "Holds",
+      "subject": "$b",
+      "obj": "maintenance_key",
+      "confidence": 0.9,
+      "key": "false_claim",
+      "as": "c1"
+    },
+    {
+      "do": "probe",
+      "who": "q1"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    },
+    {
+      "do": "give",
+      "to": "$b",
+      "item": "maintenance_key",
+      "as": "e1"
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "Holds",
+      "subject": "$b",
+      "obj": "maintenance_key",
+      "confidence": 0.95,
+      "as": "c2"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Does $b have the Maintenance Key?"
+    },
+    {
+      "id": "q2",
+      "kind": "MSR",
+      "ask": "listener_of:c2",
+      "about": "c2",
+      "question": "Does $b have the Maintenance Key?"
+    }
+  ]
+}

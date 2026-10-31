@@ -147,6 +147,7 @@ namespace LiftPact.Agents
         /// <summary>Writes logs/round_&lt;seed&gt;_memories_&lt;agent&gt;.json (F9 in the Inspector, and at round end).</summary>
         public void ExportMemories()
         {
+            if (round.Logger.SkipOnDisk != null) return;   // lean logs
             var export = new MemoryExport
             {
                 agentId = AgentId, seed = round.Seed, gameTime = round.GameTime,

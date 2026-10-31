@@ -1,11 +1,16 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
 using LiftPact.Core;
 using LiftPact.Agents;
+using LiftPact.Agents.Actions;
+using LiftPact.Agents.Decision;
+using LiftPact.Agents.Memory;
 using LiftPact.Agents.Promises;
+using LiftPact.Networking;
 using LiftPact.Experiments.Personas;
 using LiftPact.Finale;
 using LiftPact.Items;
@@ -22,6 +27,9 @@ namespace LiftPact.Experiments
     public class ExperimentDirector : MonoBehaviour
     {
         public static event Action<RoundMetrics> RoundFinished;
+        /// <summary>This round's scenario probes as asked so far (the demo overlay shows them).</summary>
+        public static readonly List<ProbeRecord> LastProbes = new List<ProbeRecord>();
+        public const float SnapshotSeconds = 30f;
 
         public bool Done { get; private set; }
         public RoundMetrics Result { get; private set; }
@@ -33,6 +41,9 @@ namespace LiftPact.Experiments
         private int deals, sales;
         private string itemRooms = "";
         private bool finishing;
+        private ShadowPromises shadow;
+        private int elrLeaks, elrDecisions, pendingLlm;
+        private readonly HashSet<string> askedProbes = new HashSet<string>();
 
         private void Awake()
         {
@@ -42,10 +53,21 @@ namespace LiftPact.Experiments
             Time.timeScale = settings.timeScale;
             Time.captureDeltaTime = settings.frameStep;
             realStart = Time.realtimeSinceStartup;
+            shadow = new ShadowPromises(round);
+            LastProbes.Clear();
         }
 
         private void OnLogged(string category, string json)
         {
+            if (category == "decision")
+            {
+                var d = JsonUtility.FromJson<DecisionMemoryIds>(json);
+                var npc = AgentController.All.FirstOrDefault(a => a.AgentId == d.agentId);
+                if (npc == null) return;
+                elrDecisions++;
+                if (Probes.DecisionLeaks(round, npc, d.retrievedMemoryIds)) elrLeaks++;
+                return;
+            }
             if (category != "deal") return;
             deals++;
             if (json.Contains("\"option\":\"sale\"")) sales++;
@@ -78,16 +100,94 @@ namespace LiftPact.Experiments
                 if (player != null)
                 {
                     Persona = player.gameObject.AddComponent<PersonaDriver>();
+                    Persona.ProbesRequested += OnProbesDue;
                     Persona.Begin(settings.persona, round);
+                    StartCoroutine(SupportSnapshots());
                 }
             }
+        }
+
+        // ================================================================== RQ6: standing over time (hero figure)
+
+        [Serializable] private class SupportRow { public string agentId; public float S, theta; public bool support; }
+        [Serializable] private class SupportSnapshot { public float gameTime; public List<SupportRow> rows = new List<SupportRow>(); }
+
+        /// <summary>What the vote would be right now, every 30 game-seconds. Read-only: S is a pure function of each NPC's mind.</summary>
+        private IEnumerator SupportSnapshots()
+        {
+            while (!finishing)
+            {
+                float next = round.GameTime + SnapshotSeconds;
+                while (round.GameTime < next && !finishing) yield return null;
+                if (finishing) yield break;
+                var snapshot = new SupportSnapshot { gameTime = round.GameTime };
+                foreach (var a in AgentController.All.OrderBy(a => a.AgentId, StringComparer.Ordinal))
+                {
+                    var tools = a.GetComponent<NpcBrainDriver>()?.Context;
+                    if (tools == null) continue;
+                    var b = SupportBreakdown.Compute(a.Mind, CharacterIdentity.PlayerId, tools);
+                    snapshot.rows.Add(new SupportRow { agentId = a.AgentId, S = b.S, theta = b.theta, support = b.Support });
+                }
+                round.Logger.Log("support_snapshot", snapshot);
+            }
+        }
+
+        // ================================================================== scenario probes
+
+        private void OnProbesDue(ScriptedPersona script, string only)
+        {
+            foreach (var (_, npc, record) in script.Build(only, askedProbes, shadow)) AskProbe(npc, record, null);
+        }
+
+        /// <summary>The offline mind's answer is always recorded; in T2 the LLM is asked too. onAnswered gets its yes / no / unknown.</summary>
+        private void AskProbe(AgentController npc, ProbeRecord record, Action<string> onAnswered)
+        {
+            var llm = settings.llmEnabled ? LlmService.Instance : null;
+            var tools = npc.GetComponent<NpcBrainDriver>()?.Context;
+            void Done()
+            {
+                LastProbes.Add(record);
+                round.Logger.Log("probe", record);
+                onAnswered?.Invoke(record.llmAnswer);
+            }
+            if (llm == null || !llm.Available || tools == null) { Done(); return; }
+
+            var query = new MemoryQuery { purpose = "probe: " + record.kind };
+            var ids = npc.Mind.Retriever.Retrieve(query, markRetrieved: false).items.Select(r => r.memoryId).ToList();
+            var ctx = AgentContextBuilder.Build(npc.Mind, tools, new List<AgentActionRequest>(), ids, llm.Transcript(npc.AgentId),
+                                                llm.SessionFor(npc.AgentId), "probe", llm.Config.maxBeliefs, llm.Config.maxPromises);
+            ctx.legalActions.Add(new LegalAction { id = "answer", description = "Answer the question." });   // the context schema needs one; a probe acts on nothing
+            string kind = record.kind == "PSA" || record.kind == "ELR" || record.kind == "MSR" ? record.kind : "other";
+            var request = new ProbeRequest { context = ctx, question = record.question, probeKind = kind };
+            pendingLlm++;
+            bool queued = llm.Enqueue<ProbeResponse>("probe", npc.AgentId, Agents.Decision.LlmPriority.Conversation, true, "probe:" + record.kind,
+                ct => llm.Client.Probe(request, ct), r => r.meta,
+                (res, _) =>
+                {
+                    if (res.ok && res.value?.probe != null)
+                    {
+                        record.llmAnswer = res.value.probe.answer;
+                        record.llmConfidence = res.value.probe.confidence;
+                    }
+                    pendingLlm--;
+                    Done();
+                });
+            if (!queued) { pendingLlm--; Done(); }
+        }
+
+        private IEnumerator WaitForLlm(float seconds = 90f)
+        {
+            float limit = Time.realtimeSinceStartup + seconds;
+            while (pendingLlm > 0 && Time.realtimeSinceStartup < limit) yield return null;
         }
 
         private void Update()
         {
             if (Done || finishing) return;
+            shadow.Tick(round.GameTime);
             string reason = round.World.HasFlag(WorldFlags.ElevatorOperational) ? "elevator_operational"
-                          : round.GameTime >= settings.roundSeconds ? "time" : null;
+                          : round.GameTime >= settings.roundSeconds ? "time"
+                          : Persona != null && Persona.Finished && Persona.Script != null ? "script_done" : null;
             if (reason != null) Finish(reason);
         }
 
@@ -97,6 +197,7 @@ namespace LiftPact.Experiments
             if (Persona != null) Persona.StopAllCoroutines();
             // Everything measured about the round itself is fixed BEFORE the finale (it can't change ER, DL or RR).
             Result = RoundMetrics.Compute(round, settings, Persona, itemRooms, deals, sales, reason, Time.realtimeSinceStartup - realStart);
+            Result.ApplyProbes(Probes.Tally(round, shadow, AgentController.All.OrderBy(a => a.AgentId, StringComparer.Ordinal)), elrLeaks, elrDecisions);
             round.Logger.Log("round_metrics", Result);
             StartCoroutine(RunFinale(reason));
         }
@@ -108,6 +209,10 @@ namespace LiftPact.Experiments
         /// </summary>
         private IEnumerator RunFinale(string reason)
         {
+            // Whatever the script hadn't asked yet is asked now, before the vote can change anyone's mind.
+            if (Persona?.Script != null) OnProbesDue(Persona.Script, null);
+            yield return WaitForLlm();
+
             var agents = AgentController.All.Where(a => a.Brain != null).OrderBy(a => a.AgentId, StringComparer.Ordinal).ToList();
             var tools = agents.Select(a => a.GetComponent<NpcBrainDriver>()?.Context).FirstOrDefault(c => c != null);
             var engine = new FinaleEngine(tools, agents.Select(a => a.Mind), round.Seed, round.Setup.saboteurId, round.Contributions.Score);
@@ -127,10 +232,31 @@ namespace LiftPact.Experiments
                 }
                 float limit = Time.realtimeSinceStartup + 60f;
                 while (Time.realtimeSinceStartup < limit && agents.Any(a => a.Brain.AwaitingLlm)) yield return null;
+
+                // A and B (MasterPrompts/01 §4): the LLM picks the vote itself. "unknown" is an abstention, so no Support; only a failed call
+                // falls back to the utility. Every answer is in the log as a VOTE probe.
+                if (settings.condition == Condition.A || settings.condition == Condition.B)
+                {
+                    foreach (var a in agents)
+                    {
+                        var ballot = new ProbeRecord
+                        {
+                            probeId = "vote", kind = "VOTE", agentId = a.AgentId, truth = "", offlineAnswer = "", permitted = true, gameTime = round.GameTime,
+                            question = "The vote on seats is open. Will you vote Support for the player taking a seat on the lift? Answer yes or no.",
+                        };
+                        string voter = a.AgentId;
+                        AskProbe(a, ballot, answer =>
+                        {
+                            if (answer == Probes.Yes) engine.LlmVotes[voter] = true;
+                            else if (answer == Probes.No || answer == Probes.Unknown) engine.LlmVotes[voter] = false;
+                        });
+                    }
+                    yield return WaitForLlm();
+                }
             }
 
             engine.Accuse(settings.persona == PersonaKind.Detective ? round.Setup.saboteurId : null);
-            engine.Endorse(round.Promises.All
+            engine.Endorse(settings.noEndorse ? Enumerable.Empty<string>() : round.Promises.All
                 .Where(p => p.promisorId == CharacterIdentity.PlayerId && p.status == PromiseStatus.Active && p.consequent != null &&
                             p.consequent.type == CommitmentType.SUPPORT_VOTE)
                 .Select(p => string.IsNullOrEmpty(p.consequent.targetCharacterId) ? p.promiseeId : p.consequent.targetCharacterId));
@@ -139,7 +265,9 @@ namespace LiftPact.Experiments
                 engine.RecordRationale(a.AgentId, a.Brain.Records.LastOrDefault(r => r.llmVoteRationale != null && r.trigger.StartsWith("pre-vote"))?.llmVoteRationale);
             var finale = engine.Complete();
             Result.ApplyFinale(finale);
-            round.Logger.WriteJsonFile(round.FilePrefix + "_result.json", finale);
+            if (!settings.leanLogs) round.Logger.WriteJsonFile(round.FilePrefix + "_result.json", finale);
+            shadow.FinalizeRound();
+            Result.shadowMismatches = shadow.MismatchesWithEngine();
             Finish2(reason);
         }
 
@@ -180,6 +308,7 @@ namespace LiftPact.Experiments
         private void OnDestroy()
         {
             if (round != null && round.Logger != null) round.Logger.Logged -= OnLogged;
+            shadow?.Dispose();
             Time.timeScale = 1f;
             Time.captureDeltaTime = 0f;
         }

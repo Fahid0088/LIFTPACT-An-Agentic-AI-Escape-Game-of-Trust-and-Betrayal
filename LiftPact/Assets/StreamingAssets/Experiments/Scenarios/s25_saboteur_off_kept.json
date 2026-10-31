@@ -1,0 +1,69 @@
+{
+  "id": "s25_saboteur_off_kept",
+  "title": "No saboteur in the round: a kept promise.",
+  "lookFor": "",
+  "covers": [
+    "saboteur_off",
+    "promise_kept"
+  ],
+  "scarcity": "High",
+  "saboteur": false,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3241,
+    3242,
+    3243
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "give",
+      "to": "$b",
+      "item": "elevator_fuse",
+      "key": "kept_gift",
+      "kept": "p1",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "$a",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

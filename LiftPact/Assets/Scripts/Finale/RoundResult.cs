@@ -24,6 +24,11 @@ namespace LiftPact.Finale
         public string llmRationale;
         public string llmCitedFeature;
         public bool llmFaithful;
+        // T2, conditions A and B (MasterPrompts/01 §4): the LLM picked this vote; S and theta stay for comparison
+        public string voteSource = "utility";
+        // Labelled secondary measure: the vote before the player's own ballot counts (S without the ballot features)
+        public bool supportBeforeBallot;
+        public float sBeforeBallot;
     }
 
     [Serializable]
@@ -67,6 +72,7 @@ namespace LiftPact.Finale
         public float gameSeconds;
         public int voters, supportVotes, quota, seats;
         public float bvsShare, bvsMeanS;     // RQ6: support votes ÷ voters; mean S_i(player)
+        public float bvsBeforeBallot;        // the same share, before the player's ballot counts
         public bool playerSupported, playerEscaped;
         public List<VoteRecord> votes = new List<VoteRecord>();
         public List<AccusationRecord> accusations = new List<AccusationRecord>();

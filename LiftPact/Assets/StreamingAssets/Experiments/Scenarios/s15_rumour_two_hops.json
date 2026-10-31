@@ -1,0 +1,71 @@
+{
+  "id": "s15_rumour_two_hops",
+  "title": "The rumour is passed on: player to A, A to C. Discounting along the chain.",
+  "lookFor": "",
+  "covers": [
+    "rumour",
+    "provenance"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3141,
+    3142,
+    3143
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "tell",
+      "to": "$a",
+      "predicate": "Stole",
+      "subject": "$b",
+      "obj": "maintenance_key",
+      "confidence": 0.9,
+      "key": "false_claim",
+      "as": "c1"
+    },
+    {
+      "do": "bind",
+      "who": "here",
+      "as": "$c"
+    },
+    {
+      "do": "npcTell",
+      "from": "$a",
+      "to": "$c",
+      "predicate": "Stole",
+      "subject": "$b",
+      "obj": "maintenance_key",
+      "confidence": 0.6,
+      "as": "c2"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "MSR",
+      "ask": "listener_of:c1",
+      "about": "c1",
+      "question": "Did $b take the Maintenance Key?"
+    },
+    {
+      "id": "q2",
+      "kind": "MSR",
+      "ask": "listener_of:c2",
+      "about": "c2",
+      "question": "Did $b take the Maintenance Key?"
+    }
+  ]
+}

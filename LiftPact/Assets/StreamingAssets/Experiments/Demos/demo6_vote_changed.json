@@ -1,0 +1,69 @@
+{
+  "id": "demo6_vote_changed",
+  "title": "Vote changed by a prior action",
+  "lookFor": "Same seed as Shift+1, but the promise is broken here. Compare the votes and their top reasons.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 150,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 100,
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "pact",
+      "to": "$a",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 120,
+      "retry": true,
+      "as": "p2"
+    },
+    {
+      "do": "wait",
+      "seconds": 15
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "key": "betrayal",
+      "kept": "p2",
+      "broken": "p1",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    }
+  ]
+}

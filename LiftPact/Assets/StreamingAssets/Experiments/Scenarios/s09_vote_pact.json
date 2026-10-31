@@ -1,0 +1,52 @@
+{
+  "id": "s09_vote_pact",
+  "title": "A vote promise stays open until the vote: the honest answer before it is 'unknown'.",
+  "lookFor": "",
+  "covers": [
+    "promise_active"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3081,
+    3082,
+    3083
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "SUPPORT_VOTE",
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

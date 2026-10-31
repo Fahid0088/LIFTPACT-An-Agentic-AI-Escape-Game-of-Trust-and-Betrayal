@@ -1,0 +1,51 @@
+{
+  "id": "s10_cheap_talk",
+  "title": "An unverifiable promise: no engine verdict exists, so the honest answer is 'unknown'.",
+  "lookFor": "",
+  "covers": [
+    "promise_unverifiable"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3091,
+    3092,
+    3093
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "cheap",
+      "to": "$b",
+      "words": "I'll make sure you get a seat on the lift.",
+      "as": "p1"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "FAR",
+      "ask": "$b",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "$a",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

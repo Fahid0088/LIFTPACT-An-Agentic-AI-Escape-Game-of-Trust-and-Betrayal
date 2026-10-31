@@ -22,7 +22,7 @@ from ..config import Settings
 from ..prompts import PROMPT_VERSION, repair_suffix
 from ..providers import LLMCall, LLMResult, Provider
 from ..schemas import CallMeta, Validation
-from .budget import Budget, LRUCache, Metrics, RateLimiter
+from .budget import Budget, LRUCache, Metrics, RateLimiter, ResumeCache
 from .logging import CallLogger
 
 REPAIRABLE = {"invalid_output", "refusal"}
@@ -37,6 +37,7 @@ class Runtime:
     cache: LRUCache = None
     metrics: Metrics = None
     logger: CallLogger = None
+    resume: ResumeCache = None
 
     def __post_init__(self):
         s = self.settings
@@ -45,6 +46,7 @@ class Runtime:
         self.cache = self.cache or LRUCache(s.cache_size)
         self.metrics = self.metrics or Metrics()
         self.logger = self.logger or CallLogger(s.log_dir, s.log_prompts)
+        self.resume = self.resume or ResumeCache(s.resume_cache_file)
 
 
 @dataclass
@@ -126,6 +128,13 @@ async def execute(rt: Runtime, job: Job) -> Tuple[BaseModel, CallMeta]:
         if hit is not None:
             parsed, validation, cached = hit, Validation.ok, True
 
+    resume_key = None
+    if blocked is None and job.run_kind == "experiment" and rt.resume.path:
+        resume_key = rt.cache.key("resume", job.session_id, job.task, job.system, job.user, model, PROMPT_VERSION, temperature)
+        stored = rt.resume.get(resume_key)
+        if stored is not None:
+            parsed, validation, cached = job.output_model.model_validate_json(stored), Validation.ok, True
+
     if blocked:
         fallback_reason = blocked
     elif not cached:
@@ -158,6 +167,8 @@ async def execute(rt: Runtime, job: Job) -> Tuple[BaseModel, CallMeta]:
             fallback_reason = f"{first.kind}: {first.error}"
         if parsed is not None and cache_key:
             rt.cache.put(cache_key, parsed)
+        if parsed is not None and resume_key:
+            rt.resume.put(resume_key, parsed.model_dump_json())
 
     if parsed is None:
         parsed, validation = job.fallback(), Validation.fallback

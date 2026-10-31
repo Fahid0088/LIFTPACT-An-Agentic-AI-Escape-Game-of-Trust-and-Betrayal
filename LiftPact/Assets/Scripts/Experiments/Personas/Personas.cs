@@ -33,6 +33,7 @@ namespace LiftPact.Experiments.Personas
             PersonaKind.Manipulator => new Manipulator(d),
             PersonaKind.FreeRider => new FreeRider(d),
             PersonaKind.Detective => new Detective(d),
+            PersonaKind.Scripted => new ScriptedPersona(d, ScenarioLibrary.Load(Experiment.Current?.scenarioId)),
             _ => throw new ArgumentException("No persona for " + kind)
         };
 

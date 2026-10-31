@@ -1,0 +1,54 @@
+{
+  "id": "s06_conditional_unmet",
+  "title": "A conditional promise whose condition never happens: called off, nobody at fault.",
+  "lookFor": "",
+  "covers": [
+    "promise_conditional"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3051,
+    3052,
+    3053
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "MEET",
+      "deadline": 30,
+      "ifGive": "security_keycard",
+      "retry": true,
+      "as": "p1"
+    },
+    {
+      "do": "wait",
+      "seconds": 45
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

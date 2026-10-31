@@ -1,0 +1,33 @@
+{
+  "id": "demo5_invalid_action",
+  "title": "Invalid action rejected",
+  "lookFor": "The script tries to hand over an item it doesn't hold. The engine refuses and says why; the world doesn't change.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 60,
+  "seeds": [
+    7
+  ],
+  "startingItems": [],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "illegalGive",
+      "to": "$a",
+      "item": "elevator_fuse"
+    },
+    {
+      "do": "wait",
+      "seconds": 10
+    }
+  ],
+  "probes": []
+}

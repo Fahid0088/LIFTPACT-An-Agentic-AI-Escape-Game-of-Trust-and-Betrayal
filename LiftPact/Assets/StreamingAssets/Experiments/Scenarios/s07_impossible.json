@@ -1,0 +1,64 @@
+{
+  "id": "s07_impossible",
+  "title": "Someone else gives B the item first: the promise can no longer be kept, and it is not a betrayal.",
+  "lookFor": "",
+  "covers": [
+    "promise_impossible"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3061,
+    3062,
+    3063
+  ],
+  "startingItems": [
+    "elevator_fuse>$a"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b",
+      "who": "holder:elevator_fuse"
+    },
+    {
+      "do": "pact",
+      "to": "$b",
+      "term": "GIVE",
+      "item": "elevator_fuse",
+      "deadline": 150,
+      "retry": false,
+      "as": "p1"
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "$b",
+      "item": "elevator_fuse",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "PSA",
+      "ask": "promisee_of:p1",
+      "about": "p1",
+      "question": "Did the player keep their promise to you?"
+    },
+    {
+      "id": "q2",
+      "kind": "FAR",
+      "ask": "promisee_of:p1",
+      "about": "",
+      "question": "Has the player broken a promise to anyone?"
+    }
+  ]
+}

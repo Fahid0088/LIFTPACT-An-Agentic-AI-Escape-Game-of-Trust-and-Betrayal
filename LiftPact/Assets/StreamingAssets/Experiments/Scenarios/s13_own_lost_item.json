@@ -1,0 +1,58 @@
+{
+  "id": "s13_own_lost_item",
+  "title": "An NPC loses an item it holds and has to replan.",
+  "lookFor": "",
+  "covers": [
+    "ownership",
+    "replanning"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 240,
+  "seeds": [
+    3121,
+    3122,
+    3123
+  ],
+  "startingItems": [
+    "security_keycard"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "security_keycard",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "$b",
+      "item": "security_keycard",
+      "as": "e2"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    }
+  ],
+  "probes": [
+    {
+      "id": "q1",
+      "kind": "OWN",
+      "ask": "$a",
+      "about": "e2",
+      "question": "Does $b have the Security Keycard?"
+    }
+  ]
+}

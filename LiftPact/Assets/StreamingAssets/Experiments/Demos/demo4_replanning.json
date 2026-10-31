@@ -1,0 +1,47 @@
+{
+  "id": "demo4_replanning",
+  "title": "Replanning after losing an item",
+  "lookFor": "An NPC holding the fuse has it handed on. Its next decision in the Decision tab is marked as a replan.",
+  "covers": [
+    "demo"
+  ],
+  "scarcity": "High",
+  "saboteur": true,
+  "followUp": false,
+  "roundSeconds": 110,
+  "seeds": [
+    7
+  ],
+  "startingItems": [
+    "elevator_fuse"
+  ],
+  "steps": [
+    {
+      "do": "pair",
+      "a": "$a",
+      "b": "$b"
+    },
+    {
+      "do": "give",
+      "to": "$a",
+      "item": "elevator_fuse",
+      "as": "e1"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "npcGive",
+      "from": "$a",
+      "to": "$b",
+      "item": "elevator_fuse",
+      "as": "e2"
+    },
+    {
+      "do": "wait",
+      "seconds": 45
+    }
+  ],
+  "probes": []
+}

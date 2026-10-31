@@ -15,7 +15,7 @@ namespace LiftPact.Core
     public enum Scarcity { Low, High }
 
     /// <summary>Scripted player personas (Experiments/Personas). None = no scripted player (NPC-only rounds).</summary>
-    public enum PersonaKind { None, Honest, Betrayer, Manipulator, FreeRider, Detective }
+    public enum PersonaKind { None, Honest, Betrayer, Manipulator, FreeRider, Detective, Scripted }
 
     /// <summary>One experimental round (or, with the list fields, a matrix of rounds).</summary>
     [Serializable]
@@ -44,7 +44,23 @@ namespace LiftPact.Core
         [Tooltip("w_llm: utility bonus for the LLM's selected candidate (0 = the LLM's preference carries no weight).")]
         public float llmCandidateBonus = 0.3f;
 
+        [Header("Phase 11")]
+        [Tooltip("Writes only what analysis/ reads (no decision, action or memory lines, no per-agent exports). Logging never changes what happens in a round.")]
+        public bool leanLogs;
+        [Tooltip("Sensitivity runs: GameTheoryConfig fields to scale, e.g. \"voteAlpha=1.25,wGoal=0.75\".")]
+        public string weightOverrides = "";
+        [Tooltip("Labelled exploratory run: the scripted player honours no vote pact in the finale.")]
+        public bool noEndorse;
+        [Tooltip("A scenario from StreamingAssets/Experiments (T2 and demos). Sets the persona to Scripted.")]
+        public string scenarioId = "";
+        public int repeat;
+        public bool saboteurOff;
+        [Tooltip("Added to a scenario's fixed seeds. Dry runs use it, so plumbing checks never touch the T2 seeds.")]
+        public int seedOffset;
+
         [Header("Matrix (batch runner). Empty = just the single values above.")]
+        public List<string> scenarios = new List<string>();
+        public int repeats = 1;
         public List<int> seeds = new List<int>();
         public List<Condition> conditions = new List<Condition>();
         public List<PersonaKind> personas = new List<PersonaKind>();
@@ -56,6 +72,7 @@ namespace LiftPact.Core
         public List<ExperimentSettings> Expand()
         {
             var cells = new List<ExperimentSettings>();
+            if (scenarios.Count > 0) return ExpandScenarios();
             var sc = scarcities.Count > 0 ? scarcities : new List<Scarcity> { scarcity };
             var co = conditions.Count > 0 ? conditions : new List<Condition> { condition };
             var pe = personas.Count > 0 ? personas : new List<PersonaKind> { persona };
@@ -74,7 +91,46 @@ namespace LiftPact.Core
             return cells;
         }
 
-        public string CellKey => $"{seed}|{condition}|{persona}|{scarcity}";
+        /// <summary>Scenario matrix: every scenario × condition × repeat, each repeat on that scenario's own fixed seed.</summary>
+        private List<ExperimentSettings> ExpandScenarios()
+        {
+            var cells = new List<ExperimentSettings>();
+            var co = conditions.Count > 0 ? conditions : new List<Condition> { condition };
+            foreach (var id in scenarios)
+            {
+                var script = LiftPact.Experiments.ScenarioLibrary.Load(id);
+                if (script == null || script.seeds.Count == 0) continue;
+                foreach (var c in co)
+                for (int r = 0; r < repeats; r++)
+                    cells.Add(ForScenario(script, c, r));
+            }
+            return cells;
+        }
+
+        public ExperimentSettings ForScenario(LiftPact.Experiments.ScenarioScript script, Condition c, int r)
+        {
+            var cell = Clone();
+            cell.scenarioId = script.id;
+            cell.repeat = r;
+            cell.condition = c;
+            cell.persona = PersonaKind.Scripted;
+            cell.scarcity = script.scarcity == "High" ? Scarcity.High : Scarcity.Low;
+            cell.seed = script.seeds[r % script.seeds.Count] + seedOffset;
+            cell.saboteurOff = !script.saboteur;
+            if (script.roundSeconds > 0f) cell.roundSeconds = script.roundSeconds;
+            cell.seeds = new List<int>(); cell.conditions = new List<Condition>();
+            cell.personas = new List<PersonaKind>(); cell.scarcities = new List<Scarcity>();
+            cell.scenarios = new List<string>();
+            return cell;
+        }
+
+        /// <summary>Two runs of a scenario differ by repeat and framing as well; the plain T1 key stays as it was.</summary>
+        public string CellKey => string.IsNullOrEmpty(scenarioId) ? $"{seed}|{condition}|{persona}|{scarcity}"
+                                                                   : $"{seed}|{condition}|{persona}|{scarcity}|{scenarioId}|{repeat}|{promiseFraming}";
+
+        /// <summary>The same key from a CSV row.</summary>
+        public static string KeyOf(string seed, string condition, string persona, string scarcity, string scenario, string repeat, string framing) =>
+            string.IsNullOrEmpty(scenario) ? $"{seed}|{condition}|{persona}|{scarcity}" : $"{seed}|{condition}|{persona}|{scarcity}|{scenario}|{repeat}|{framing}";
     }
 
     /// <summary>Inspector-editable experiment preset (Assets/Data/Experiments/*.asset).</summary>
@@ -112,7 +168,22 @@ namespace LiftPact.Core
             copy.wLlm = Current.llmCandidateBonus;
             copy.maxEndorsements = 5;      // scripted players hold many vote pacts; they can honour them all
             copy.enableInitiative = false; // NPC initiative needs a human player; personas never answer it
+            ApplyWeightOverrides(copy, Current.weightOverrides);
             return copy;
+        }
+
+        /// <summary>Scales the named float fields of the config. An unknown name is an error: a sensitivity run must not silently do nothing.</summary>
+        public static void ApplyWeightOverrides(GameTheoryConfig config, string overrides)
+        {
+            if (string.IsNullOrEmpty(overrides)) return;
+            foreach (var part in overrides.Split(','))
+            {
+                var kv = part.Split('=');
+                var field = typeof(GameTheoryConfig).GetField(kv[0].Trim());
+                if (kv.Length != 2 || field == null || field.FieldType != typeof(float))
+                    throw new ArgumentException("Bad weight override: " + part);
+                field.SetValue(config, (float)field.GetValue(config) * float.Parse(kv[1], CultureInfo.InvariantCulture));
+            }
         }
 
         public static AblationProfile AblationsFor(Condition condition)
@@ -165,6 +236,12 @@ namespace LiftPact.Core
                     case "-framing": s.promiseFraming = v.ToLowerInvariant(); break;
                     case "-backend": s.backendUrl = v; break;
                     case "-wllm": s.llmCandidateBonus = float.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "-lean": s.leanLogs = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                    case "-weights": s.weightOverrides = v; break;
+                    case "-noendorse": s.noEndorse = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                    case "-scenarios": s.scenarios = v == "all" ? LiftPact.Experiments.ScenarioLibrary.AllScenarioIds() : v.Split(',').Select(x => x.Trim()).ToList(); break;
+                    case "-repeats": s.repeats = int.Parse(v, CultureInfo.InvariantCulture); break;
+                    case "-seedoffset": s.seedOffset = int.Parse(v, CultureInfo.InvariantCulture); break;
                     case "-seeds": s.seeds = ParseSeeds(v); break;
                     case "-conditions": s.conditions = v.Split(',').Select(ParseEnum<Condition>).ToList(); break;
                     case "-personas": s.personas = v.Split(',').Select(ParseEnum<PersonaKind>).ToList(); break;

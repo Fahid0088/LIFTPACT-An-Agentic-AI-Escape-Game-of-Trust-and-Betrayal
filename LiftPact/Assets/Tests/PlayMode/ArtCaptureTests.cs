@@ -91,6 +91,22 @@ namespace LiftPact.Tests
                     Save(cam, Path.Combine(dir, $"{tag}_{v.name}_{(powered ? "powered" : "blackout")}.png"));
                 }
             }
+            // The dialogue portrait, framed the way DialogueController frames it, for every NPC.
+            foreach (var npc in UnityEngine.Object.FindObjectsByType<NpcAnimator>(FindObjectsSortMode.None))
+            {
+                var head = npc.HeadBone.position + Vector3.up * 0.08f;
+                var shot = new GameObject("Portrait").AddComponent<Camera>();
+                shot.fieldOfView = 28f;
+                shot.nearClipPlane = 0.05f;
+                shot.farClipPlane = 12f;
+                shot.clearFlags = CameraClearFlags.SolidColor;
+                shot.backgroundColor = Color.Lerp(new Color(0.06f, 0.06f, 0.1f), npc.GetComponent<AgentController>().Profile.signatureColor, 0.25f);
+                shot.transform.position = head + npc.transform.forward * 1.15f + Vector3.up * 0.05f;
+                shot.transform.LookAt(head - Vector3.up * 0.1f);
+                yield return null;
+                Save(shot, Path.Combine(dir, $"{tag}_portrait_{npc.GetComponent<AgentController>().Profile.displayName.Split(' ').Last()}.png"));
+                UnityEngine.Object.Destroy(shot.gameObject);
+            }
             Debug.Log($"[LIFTPACT TEST] screenshots '{tag}' in {dir}");
         }
     }

@@ -15,6 +15,9 @@ git-ignored `ThirdPartyDownloads/` folder.
 | Particle Pack | `KenneyParticles/` (16 PNG masks + `License.txt`) | Kenney (www.kenney.nl) | kenney.nl/assets/particle-pack | CC0 1.0 | 2026-10-30 | 2026-10-30 |
 | Sci-fi Sounds | `Audio/SciFi/` (engine, computer, force-field and door loops, metal impact) | Kenney (www.kenney.nl) | kenney.nl/assets/sci-fi-sounds | CC0 1.0 | 2026-10-30 | 2026-10-30 |
 | Music Jingles | `Audio/Jingles/` (STEEL, PIZZI, SAX, HIT subsets) | Kenney (www.kenney.nl) | kenney.nl/assets/music-jingles | CC0 1.0 | 2026-10-30 | 2026-10-30 |
+| Ultimate Modular Men Pack (Feb 2022) | `Characters/Men/Men_Worker.fbx`, `Men_Suit.fbx`, `Men_Casual.fbx` (humanoid rig versions, + `Characters/License_Men.txt`) | Quaternius | quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 | 2026-10-31 | 2026-10-31 |
+| Ultimate Modular Women Pack (April 2022) | `Characters/Women/Women_Suit.fbx`, `Women_Formal.fbx` (humanoid rig versions, + `Characters/License_Women.txt`). The pack's licence file is headed "Modular Males" but states CC0 | Quaternius | quaternius.com/packs/ultimatemodularwomen.html | CC0 1.0 | 2026-10-31 | 2026-10-31 |
+| Universal Animation Library (Standard) | `Animations/UAL1_Standard.fbx` (43 clips, + `Animations/License.txt`) | Quaternius | quaternius.itch.io/universal-animation-library | CC0 1.0 | 2026-10-31 | 2026-10-31 |
 | Decrepit Wallpaper 1K | `PolyHaven/decrepit_wallpaper_*` | Poly Haven contributors | polyhaven.com/a/decrepit_wallpaper | CC0 1.0 | 2026-10-28 | 2026-10-30 |
 | Fabric Pattern 07 1K | `PolyHaven/fabric_pattern_07_*` | Poly Haven contributors | polyhaven.com/a/fabric_pattern_07 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
 | Oak Veneer 01 1K | `PolyHaven/oak_veneer_01_*` | Poly Haven contributors | polyhaven.com/a/oak_veneer_01 | CC0 1.0 | 2026-10-28 | 2026-10-30 |
@@ -25,5 +28,5 @@ git-ignored `ThirdPartyDownloads/` folder.
 Not used yet: Josefin Sans (only the variable font was downloaded; its default instance is Thin 100, too light for body
 text). Body text uses TextMesh Pro's bundled Liberation Sans until a static Josefin Sans Regular is added.
 
-No character models, animations or music tracks are in the project yet. CC0 needs no credit; the game's credits should
-still thank Kenney and Poly Haven.
+No music tracks are in the project yet. CC0 needs no credit; the game's credits should still thank Kenney, Quaternius and
+Poly Haven. No Mixamo files are in the project.

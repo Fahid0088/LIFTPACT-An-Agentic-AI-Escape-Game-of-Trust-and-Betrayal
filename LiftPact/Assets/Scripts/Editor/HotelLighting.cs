@@ -24,7 +24,7 @@ namespace LiftPact.EditorTools
         private const string StatesPath = Dir + "/LightingStates.asset";
 
         // The same levels SceneLightingSetup uses at runtime.
-        private static readonly Color BlackoutAmbient = new Color(0.40f, 0.33f, 0.38f);
+        private static readonly Color BlackoutAmbient = new Color(0.47f, 0.39f, 0.45f);
         private static readonly Color PoweredAmbient = new Color(0.60f, 0.53f, 0.46f);
 
         public static LightingStates EnsureStates()

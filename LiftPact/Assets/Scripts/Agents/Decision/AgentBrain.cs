@@ -90,6 +90,8 @@ namespace LiftPact.Agents.Decision
         public ILlmAdvisor Advisor { get; set; }
         /// <summary>The character this agent is talking to in a dialogue (it doesn't walk away meanwhile), or null.</summary>
         public string ConversationPartner { get; set; }
+        /// <summary>In a repair's work time (the character model kneels for it).</summary>
+        public bool IsWorking => current != null && current.tool == AgentTool.Wait && current.text == "work";
         /// <summary>Waiting for an LLM answer (the NPC stands and "thinks").</summary>
         public bool AwaitingLlm => waiting != null;
         public float LastPromiseGain { get; private set; }

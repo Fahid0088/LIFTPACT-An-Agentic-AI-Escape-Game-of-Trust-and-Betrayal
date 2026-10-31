@@ -19,7 +19,9 @@ namespace LiftPact.EditorTools
         {
             if (!Mine) return;
             var m = (ModelImporter)assetImporter;
-            m.isReadable = assetPath.Contains("/KenneyFurniture/"); // the builder merges these; the merged mesh is what ships
+            // The builders merge these; the merged meshes are what ships.
+            m.isReadable = assetPath.Contains("/KenneyFurniture/") || assetPath.Contains("/Characters/");
+            m.bakeAxisConversion = assetPath.Contains("/Characters/") || assetPath.Contains("/Animations/");
             m.meshCompression = ModelImporterMeshCompression.Medium;
             m.importCameras = false;
             m.importLights = false;
@@ -30,6 +32,26 @@ namespace LiftPact.EditorTools
             else
                 m.animationType = ModelImporterAnimationType.None;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+        }
+
+        /// <summary>Clips: short names, loop where the name says so, and no drift: NavMesh moves the characters, not the clips.</summary>
+        private void OnPreprocessAnimation()
+        {
+            if (!Mine || !assetPath.Contains("/Animations/")) return;
+            var m = (ModelImporter)assetImporter;
+            var clips = m.defaultClipAnimations;
+            foreach (var c in clips)
+            {
+                c.name = c.name.Substring(c.name.LastIndexOf('|') + 1);
+                c.loopTime = c.name.EndsWith("_Loop") || c.name == "Fixing_Kneeling";
+                c.lockRootRotation = true;
+                c.lockRootHeightY = true;
+                c.lockRootPositionXZ = true;
+                c.keepOriginalOrientation = true;
+                c.keepOriginalPositionY = true;
+                c.keepOriginalPositionXZ = true;
+            }
+            m.clipAnimations = clips;
         }
 
         private void OnPreprocessTexture()

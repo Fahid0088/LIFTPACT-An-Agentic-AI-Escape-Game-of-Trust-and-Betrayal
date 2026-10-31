@@ -110,7 +110,11 @@ namespace LiftPact.EditorTools
             BuildLighting();
             BuildPointsOfInterest();
             BakeNavMesh();                 // before characters and art, so neither shapes the NavMesh
-            if (withArt) HotelArt.Build(H, matBrass, matDarkWood, matMetal, matFabric, matWood, matPaper, matScreen);
+            if (withArt)
+            {
+                HotelArt.Build(H, matBrass, matDarkWood, matMetal, matFabric, matWood, matPaper, matScreen);
+                CharacterBuilder.BuildAll();
+            }
             SpawnNpcs(cast);
             var player = BuildPlayer();
             BuildSystems(player, roundConfig, cast);
@@ -557,14 +561,26 @@ namespace LiftPact.EditorTools
             root.AddComponent<NpcGossip>();
             root.AddComponent<NpcInteractable>();
 
-            // Placeholder body: coloured capsule, head, nose (shows facing), name label, emote slot.
+            // The capsule is the physical body in every build (its collider is what raycasts and interaction hit). The art
+            // build hides it behind the character model; the greybox shows it with a head and a nose for facing.
             var mat = Mat($"NPC_{profile.agentId}", profile.signatureColor, 0.35f);
             var body = Primitive(PrimitiveType.Capsule, "Body", root.transform, Vector3.zero, new Vector3(0.6f, 0.82f, 0.6f), mat, false, true);
             body.transform.localPosition = new Vector3(0, 0.82f, 0);
-            var head = Primitive(PrimitiveType.Sphere, "Head", root.transform, Vector3.zero, Vector3.one * 0.34f, matPaper, false, false);
-            head.transform.localPosition = new Vector3(0, 1.62f, 0);
-            var nose = Box("Nose", root.transform, Vector3.zero, new Vector3(0.07f, 0.07f, 0.12f), mat, false, false);
-            nose.transform.localPosition = new Vector3(0, 1.62f, 0.18f);
+            var model = withArt ? CharacterBuilder.PrefabFor(profile.displayName) : null;
+            if (model != null)
+            {
+                body.GetComponent<Renderer>().enabled = false;
+                var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                visual.name = "Visual";
+                root.AddComponent<NpcAnimator>().Configure(visual.GetComponent<Animator>());
+            }
+            else
+            {
+                var head = Primitive(PrimitiveType.Sphere, "Head", root.transform, Vector3.zero, Vector3.one * 0.34f, matPaper, false, false);
+                head.transform.localPosition = new Vector3(0, 1.62f, 0);
+                var nose = Box("Nose", root.transform, Vector3.zero, new Vector3(0.07f, 0.07f, 0.12f), mat, false, false);
+                nose.transform.localPosition = new Vector3(0, 1.62f, 0.18f);
+            }
 
             var label = new GameObject("NameLabel");
             label.transform.SetParent(root.transform, false);

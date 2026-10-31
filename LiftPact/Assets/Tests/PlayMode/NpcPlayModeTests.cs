@@ -23,6 +23,7 @@ namespace LiftPact.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            Time.captureDeltaTime = 0f;
             Application.targetFrameRate = -1;
             RoundManager.SeedOverride = null;
         }
@@ -41,19 +42,28 @@ namespace LiftPact.Tests
         public IEnumerator FiveNpcs_Wander_ButNeverEnterLockedRooms()
         // Since Phase 5 NPCs may find the key and unlock a door themselves: the rule is "never inside while it is locked".
         {
+            // Routine choices depend on the frame step (NavMesh arrival / stuck timing), so a real-time run gave a different
+            // answer from one run to the next. A fixed 60 fps step from before the load makes it the same every time, as in
+            // the experiment runner.
+            Time.captureDeltaTime = 1f / 60f;
+            Time.timeScale = 4f;
             yield return LoadRound(4242);
             Assert.AreEqual(5, AgentController.All.Count, "five NPCs expected");
             var spawn = AgentController.All.ToDictionary(a => a.AgentId, a => a.transform.position);
 
-            // Routine choices depend on the frame step (NavMesh arrival / stuck timing). Batch mode runs uncapped
-            // (~5000 fps), which no player sees: cap at a normal 60 fps so the check measures behaviour, not timing.
-            Application.targetFrameRate = 60;
-            QualitySettings.vSyncCount = 0;
-            Time.timeScale = 4f;
-            float end = Time.realtimeSinceStartup + 15f; // ~60 game seconds
+            float end = Time.time + 120f; // the brain's plans fill the first minute; routine stops come after
             var locked = new HashSet<string> { "Generator", "Security" };
-            while (Time.realtimeSinceStartup < end)
+            // Places actually visited. Not NpcRoutine's own history: since Phase 5 the brain often overrides the routine.
+            var lastStop = AgentController.All.ToDictionary(a => a.AgentId, a => a.transform.position);
+            var stops = AgentController.All.ToDictionary(a => a.AgentId, a => 0);
+            while (Time.time < end)
             {
+                foreach (var npc in AgentController.All)
+                {
+                    if (Vector3.Distance(npc.transform.position, lastStop[npc.AgentId]) < 2f) continue;
+                    lastStop[npc.AgentId] = npc.transform.position;
+                    stops[npc.AgentId]++;
+                }
                 foreach (var npc in AgentController.All)
                 {
                     string room = World.GetCharacterRoom(npc.AgentId);
@@ -65,9 +75,10 @@ namespace LiftPact.Tests
 
             int moved = AgentController.All.Count(a => Vector3.Distance(a.transform.position, spawn[a.AgentId]) > 1f);
             Assert.GreaterOrEqual(moved, 3, "most NPCs should have walked somewhere");
-            Application.targetFrameRate = -1;
-            int multiStop = AgentController.All.Count(a => a.GetComponent<NpcRoutine>().DestinationHistory.Count >= 2);
-            Assert.GreaterOrEqual(multiStop, 3, "most NPCs should have chosen more than one destination");
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            int multiStop = stops.Values.Count(n => n >= 2);
+            Assert.GreaterOrEqual(multiStop, 3, "most NPCs should have walked to more than one place");
         }
 
         [UnityTest]

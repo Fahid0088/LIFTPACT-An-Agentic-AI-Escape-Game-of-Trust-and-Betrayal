@@ -915,6 +915,8 @@ namespace LiftPact.UI
 
         private static Vector3 Head(AgentController a)
         {
+            var model = a.GetComponent<NpcAnimator>();
+            if (model != null && model.HeadBone != null) return model.HeadBone.position + Vector3.up * 0.08f;
             var col = a.GetComponentInChildren<Collider>();
             return col != null ? new Vector3(col.bounds.center.x, col.bounds.max.y - 0.25f, col.bounds.center.z) : a.transform.position + Vector3.up * 1.6f;
         }

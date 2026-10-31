@@ -12,7 +12,7 @@ namespace LiftPact.World
     public class SceneLightingSetup : MonoBehaviour
     {
         [SerializeField] private string powerTaskId = "restore_power";
-        [SerializeField] private Color blackoutAmbient = new Color(0.40f, 0.33f, 0.38f);
+        [SerializeField] private Color blackoutAmbient = new Color(0.47f, 0.39f, 0.45f);
         [SerializeField] private Color poweredAmbient = new Color(0.60f, 0.53f, 0.46f);
         [SerializeField] private Color blackoutFog = new Color(0.06f, 0.04f, 0.06f);
         [SerializeField] private Color poweredFog = new Color(0.10f, 0.08f, 0.07f);

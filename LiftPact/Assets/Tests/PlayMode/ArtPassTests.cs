@@ -118,6 +118,82 @@ namespace LiftPact.Tests
             Assert.AreEqual(0f, Weight("Mood_Blackout"), 0.01f);
         }
 
+        [UnityTest]
+        public IEnumerator Characters_FollowTheBrain_AndLookAtTheirPartner()
+        {
+            yield return Load();
+            var npcs = UnityEngine.Object.FindObjectsByType<NpcAnimator>(FindObjectsSortMode.None);
+            Assert.AreEqual(5, npcs.Length, "All five NPCs should have a character model.");
+            foreach (var n in npcs)
+            {
+                Assert.IsNotNull(n.HeadBone, n.name);
+                Assert.IsFalse(n.GetComponentInChildren<CapsuleCollider>().GetComponent<Renderer>().enabled, n.name + ": the capsule should be hidden.");
+            }
+
+            // Walking: the clip follows the NavMesh speed, and the model stays at the agent's feet.
+            var walker = npcs[0];
+            var body = walker.GetComponent<NpcBody>();
+            var animator = walker.GetComponentInChildren<Animator>();
+            Assert.IsTrue(body.MoveTo(walker.transform.position + walker.transform.forward * 2.5f) || body.MoveTo(walker.transform.position - walker.transform.forward * 2.5f));
+            yield return new WaitForSeconds(0.8f);
+            Assert.Greater(animator.GetFloat(NpcAnimator.SpeedParam), 0.3f, "Moving should drive the walk blend.");
+            Assert.Less(Vector3.Distance(animator.transform.position, walker.transform.position), 0.01f, "The model must not drift from the agent.");
+            body.Stop();
+
+            // The head follows the player from one side to the other. Vivian: her tell looks at the player too, so nothing competes.
+            var player = UnityEngine.Object.FindObjectsByType<CharacterIdentity>(FindObjectsSortMode.None).Single(c => c.CharacterId == CharacterIdentity.PlayerId);
+            var cc = player.GetComponent<CharacterController>();
+            var looker = npcs.Single(n => n.GetComponent<AgentController>().Profile.displayName.Contains("Vivian"));
+            looker.GetComponent<NpcBody>().Stop();
+            looker.GetComponentInChildren<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; // no one is watching in a test
+            yield return new WaitForSeconds(0.3f);
+            IEnumerator PlaceAt(float side)
+            {
+                cc.enabled = false;
+                player.transform.position = looker.transform.position + looker.transform.TransformDirection(new Vector3(side, 0f, 1.6f));
+                cc.enabled = true;
+                yield return new WaitForSeconds(1.5f);
+            }
+            yield return PlaceAt(-1.6f);
+            var left = Quaternion.Inverse(looker.transform.rotation) * looker.HeadBone.rotation; // a bone's axes aren't "forward", so compare whole rotations
+            var leftAt = looker.transform.position;
+            var leftFacing = looker.transform.forward;
+            yield return PlaceAt(1.6f);
+            var right = Quaternion.Inverse(looker.transform.rotation) * looker.HeadBone.rotation;
+            float turned = Quaternion.Angle(left, right);
+            Debug.Log($"[LIFTPACT TEST] HEAD turned {turned:0.0} deg; body moved {Vector3.Distance(leftAt, looker.transform.position):0.00} m, rotated {Vector3.Angle(leftFacing, looker.transform.forward):0.0} deg");
+            Assert.Greater(turned, 40f, "The head should follow the player across the room.");
+            Assert.Less(turned, 135f, "Each way is clamped to 65 degrees plus the idle: more means turns are adding up frame on frame.");
+        }
+
+        [UnityTest]
+        public IEnumerator InExperiments_AllTheArtSystemsAreOff()
+        {
+            Experiment.Current = new ExperimentSettings { seed = 7, timeScale = 1f, frameStep = 0f, roundSeconds = 30f, outputDir = Application.temporaryCachePath, runId = "arttest" };
+            try
+            {
+                SceneManager.LoadScene("Hotel_Greybox");
+                yield return null;
+                yield return null;
+                var models = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                Assert.GreaterOrEqual(models.Length, 5);
+                Assert.IsTrue(models.All(a => !a.gameObject.activeInHierarchy), "Character models should be off.");
+                Assert.IsTrue(UnityEngine.Object.FindObjectsByType<NpcAnimator>(FindObjectsSortMode.None).All(n => !n.enabled));
+                Assert.IsFalse(UnityEngine.Object.FindAnyObjectByType<MoodDirector>().enabled);
+                Assert.IsFalse(UnityEngine.Object.FindAnyObjectByType<VfxDirector>().enabled);
+                Assert.IsFalse(UnityEngine.Object.FindAnyObjectByType<AudioDirector>().enabled);
+                Assert.IsFalse(UnityEngine.Object.FindAnyObjectByType<LightmapStateSwitcher>().enabled);
+                Assert.IsFalse(UnityEngine.Object.FindAnyObjectByType<LightBudget>().enabled);
+                Assert.IsFalse(UnityEngine.Object.FindObjectsByType<NpcEmote>(FindObjectsSortMode.None).Any(e => e.enabled));
+            }
+            finally
+            {
+                Experiment.Current = null;
+                Time.timeScale = 1f;
+                Time.captureDeltaTime = 0f;
+            }
+        }
+
         /// <summary>Perf numbers for docs/perf.md. Only with LIFTPACT_PERF set: it logs, it doesn't gate.</summary>
         [UnityTest]
         public IEnumerator MeasurePerf()

@@ -95,7 +95,7 @@ namespace LiftPact.Core
         public static bool IsActive => Current != null;
 
         /// <summary>The mechanism strategies for the current condition (full VOW during normal play).</summary>
-        public static AblationProfile Ablations => AblationsFor(Current?.condition ?? Condition.C);
+        public static AblationProfile Ablations => AblationsFor(Current?.condition ?? GameFlow.PlayCondition);
 
         /// <summary>
         /// Game-theory weights for this round. During an experiment a runtime copy is returned with the

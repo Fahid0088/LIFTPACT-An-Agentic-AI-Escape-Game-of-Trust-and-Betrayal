@@ -115,6 +115,7 @@ namespace LiftPact.EditorTools
                 HotelArt.Build(H, matBrass, matDarkWood, matMetal, matFabric, matWood, matPaper, matScreen);
                 CharacterBuilder.BuildAll();
             }
+            BuildEvidenceBoard();          // after the NavMesh bake: a board on a wall shouldn't shape it
             SpawnNpcs(cast);
             var player = BuildPlayer();
             BuildSystems(player, roundConfig, cast);
@@ -589,6 +590,7 @@ namespace LiftPact.EditorTools
             if (AssetDatabase.LoadAssetAtPath<Object>(TmpSettingsPath) != null)
             {
                 var text = label.AddComponent<TextMeshPro>();
+                label.AddComponent<NpcNameLabel>();
                 text.text = profile.displayName;
                 text.fontSize = 1.5f;
                 text.fontStyle = FontStyles.Bold;
@@ -636,6 +638,22 @@ namespace LiftPact.EditorTools
         }
 
         // ================================================================== player + systems
+
+        /// <summary>The physical cork board on the lobby's south wall. Its face is drawn at runtime (EvidenceBoardProp).</summary>
+        private static void BuildEvidenceBoard()
+        {
+            // Its own root, not Props: everything there gets merged into one mesh per room, and this face changes at runtime.
+            var root = new GameObject("EvidenceBoard").transform;
+            var board = Box("Evidence_Board", root, new Vector3(1.6f, 1.62f, -5.87f), new Vector3(2.5f, 1.32f, 0.06f), matDarkWood);
+            var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            face.name = "Evidence_Board_Face";
+            Object.DestroyImmediate(face.GetComponent<Collider>());
+            face.transform.SetParent(root, false);
+            face.transform.SetPositionAndRotation(new Vector3(1.6f, 1.62f, -5.835f), Quaternion.Euler(0f, 180f, 0f));
+            face.transform.localScale = new Vector3(2.36f, 1.18f, 1f);
+            face.GetComponent<Renderer>().sharedMaterial = Mat("Evidence_Board", new Color(0.61f, 0.45f, 0.28f), 0.15f);
+            board.AddComponent<EvidenceBoardProp>().Configure(face.GetComponent<Renderer>());
+        }
 
         private static GameObject BuildPlayer()
         {
@@ -685,14 +703,17 @@ namespace LiftPact.EditorTools
             var systems = new GameObject("_Systems");
             systems.AddComponent<RoundManager>().Configure(roundConfig, cast);
             systems.AddComponent<SceneLightingSetup>();
-            systems.AddComponent<HudOverlay>().Configure(player.GetComponent<PlayerInteractor>(), player.GetComponent<RoomLocator>());
+            // Research mode only (ResearchTools switches these on and off)
             systems.AddComponent<WorldDebugPanel>();
             systems.AddComponent<AgentInspector>();
             systems.AddComponent<TellDebugMenu>();
-            systems.AddComponent<PactMenu>();          // research mode only (F10)
-            systems.AddComponent<PactLedgerPanel>();
+            systems.AddComponent<PactMenu>();
             // Phase 7: LLM backend client + themed dialogue (replaces the E give/ask menu)
             var (theme, dialoguePrefab, backend) = DialogueUiBuilder.EnsureAssets();
+            // Phase 10: HUD, screens, menu and intro. All of them stay out of experiments.
+            systems.AddComponent<ResearchTools>().Configure(theme);
+            systems.AddComponent<GameUi>().Configure(theme, UiPrefabBuilder.Library, player.GetComponent<PlayerInteractor>(), player.GetComponent<RoomLocator>());
+            systems.AddComponent<FrontEnd>();
             systems.AddComponent<LiftPact.Networking.LlmService>().Configure(backend);
             systems.AddComponent<DialogueController>().Configure(theme, dialoguePrefab);
             // Phase 8: the finale (vote, seats, results)

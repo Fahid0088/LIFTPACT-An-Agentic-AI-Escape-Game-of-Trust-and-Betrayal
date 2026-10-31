@@ -67,7 +67,7 @@ namespace LiftPact.Agents
         {
             if (Time.unscaledTime < nextUpdate || player == null || agent.Mind == null) return;
             nextUpdate = Time.unscaledTime + 0.25f;
-            bool show = Vector3.Distance(player.position, transform.position) <= ShowWithin && !(bubble != null && bubble.gameObject.activeSelf) && !DialogueController.IsOpen;
+            bool show = Vector3.Distance(player.position, transform.position) <= ShowWithin && !(bubble != null && bubble.gameObject.activeSelf) && !DialogueController.IsOpen && !GameFlow.InFrontEnd;
             if (!show) { text.text = ""; return; }
             string mood = PerceivedMood.Of(agent.Mind, CharacterIdentity.PlayerId);
             bool wants = DialogueController.Instance != null && DialogueController.Instance.PendingInitiative?.npcId == agent.AgentId;

@@ -913,6 +913,9 @@ namespace LiftPact.UI
 
         // ================================================================== portrait
 
+        /// <summary>Where to look to see a character's face.</summary>
+        public static Vector3 HeadOf(AgentController a) => Head(a);
+
         private static Vector3 Head(AgentController a)
         {
             var model = a.GetComponent<NpcAnimator>();

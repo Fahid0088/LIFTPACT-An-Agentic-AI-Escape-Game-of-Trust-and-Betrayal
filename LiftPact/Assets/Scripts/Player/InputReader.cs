@@ -38,6 +38,9 @@ namespace LiftPact.Player
         public static bool PactMenuPressed => Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame;
         public static bool FlashlightTogglePressed => Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
         public static bool LedgerPressed => Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame;
+        public static bool DossierPressed => Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
+        public static bool BoardPressed => Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame;
+        public static bool FlashlightHeld => Keyboard.current != null && Keyboard.current.fKey.isPressed;
         public static bool ExportPressed => Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame;
         public static bool DismissPressed => Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
         public static bool SkipPressed => Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
@@ -76,6 +79,9 @@ namespace LiftPact.Player
         public static bool PactMenuPressed => Input.GetKeyDown(KeyCode.P);
         public static bool FlashlightTogglePressed => Input.GetKeyDown(KeyCode.F);
         public static bool LedgerPressed => Input.GetKeyDown(KeyCode.L);
+        public static bool DossierPressed => Input.GetKeyDown(KeyCode.J);
+        public static bool BoardPressed => Input.GetKeyDown(KeyCode.B);
+        public static bool FlashlightHeld => Input.GetKey(KeyCode.F);
         public static bool ExportPressed => Input.GetKeyDown(KeyCode.F9);
         public static bool DismissPressed => Input.GetKeyDown(KeyCode.Q);
         public static bool SkipPressed => Input.GetKeyDown(KeyCode.Space);

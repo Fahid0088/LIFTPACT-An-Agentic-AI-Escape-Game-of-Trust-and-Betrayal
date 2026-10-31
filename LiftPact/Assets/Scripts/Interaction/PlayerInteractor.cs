@@ -11,6 +11,8 @@ namespace LiftPact.Interaction
         [SerializeField] private float reach = 2.6f;
 
         public string CurrentPrompt { get; private set; }
+        /// <summary>What the player is looking at, if it can be used (hints).</summary>
+        public IInteractable CurrentTarget => target;
         public string LastFeedback { get; private set; }
         public float LastFeedbackTime { get; private set; } = -100f;
 

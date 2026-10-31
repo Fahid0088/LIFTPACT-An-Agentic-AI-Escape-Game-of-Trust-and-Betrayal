@@ -30,12 +30,8 @@ namespace LiftPact.DebugTools
             if (!visible || RoundManager.Instance == null) return;
             if (style == null)
             {
-                var bg = new Texture2D(1, 1);
-                bg.SetPixel(0, 0, new Color(0f, 0.02f, 0.04f, 0.85f));
-                bg.Apply();
-                box = new GUIStyle(GUI.skin.box) { normal = { background = bg } };
-                style = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true, wordWrap = true,
-                                                       normal = { textColor = new Color(0.75f, 1f, 0.85f) } };
+                box = DebugSkin.Box();
+                style = DebugSkin.Label(14);
             }
 
             var round = RoundManager.Instance;

@@ -3,6 +3,7 @@ using UnityEngine;
 using LiftPact.Agents;
 using LiftPact.Agents.Promises;
 using LiftPact.Core;
+using LiftPact.DebugTools;
 using LiftPact.Player;
 using LiftPact.Tasks;
 using LiftPact.World;
@@ -10,7 +11,7 @@ using LiftPact.World;
 namespace LiftPact.UI
 {
     /// <summary>
-    /// P — "Make a pact" with the NPC you are looking at. RESEARCH MODE ONLY (F10): normal play seals pacts in dialogue
+    /// P — "Make a pact" with the NPC you are looking at. RESEARCH MODE ONLY (ResearchTools): normal play seals pacts in dialogue
     /// (Phase 7, DialogueController); this template menu stays for controlled demos.
     /// Builds a Commitment-DSL promise from a template, the NPC accepts or refuses by its own rule, and a
     /// "PACT SEALED" stamp confirms it. The engine (PromiseSystem) monitors it from then on.
@@ -66,6 +67,12 @@ namespace LiftPact.UI
                                       .OrderBy(a => Vector3.Distance(a.transform.position, me)).FirstOrDefault();
         }
 
+        /// <summary>Research mode was switched off with the menu open: don't leave the player frozen.</summary>
+        private void OnDisable()
+        {
+            if (visible) Close();
+        }
+
         private void Close()
         {
             visible = false;
@@ -82,14 +89,11 @@ namespace LiftPact.UI
         private void BuildStyles()
         {
             if (label != null) return;
-            var bg = new Texture2D(1, 1);
-            bg.SetPixel(0, 0, new Color(0.08f, 0.05f, 0.03f, 0.94f));
-            bg.Apply();
-            box = new GUIStyle(GUI.skin.box) { normal = { background = bg } };
-            label = new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, wordWrap = true, normal = { textColor = new Color(0.96f, 0.91f, 0.82f) } };
-            small = new GUIStyle(label) { fontSize = 14, normal = { textColor = new Color(0.72f, 0.68f, 0.6f) } };
-            header = new GUIStyle(label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(1f, 0.78f, 0.42f) } };
-            button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
+            box = DebugSkin.Box();
+            label = DebugSkin.Label(17);
+            small = DebugSkin.Small(label, 15);
+            header = new GUIStyle(DebugSkin.Header(label, 24)) { alignment = TextAnchor.MiddleCenter };
+            button = new GUIStyle(DebugSkin.Button(15)) { wordWrap = true };
             stampStyle = new GUIStyle(label) { fontSize = 54, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         }
 

@@ -6,20 +6,21 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LiftPact.Core;
 using LiftPact.UI;
 
 namespace LiftPact.Finale
 {
     /// <summary>
-    /// The finale's themed screens (uGUI + TMP, built from the UITheme): the elevator-dial countdown, the PA banner,
-    /// choice lists (accuse, endorse), five vote cards that flip one by one, and the art-deco results certificate.
+    /// The finale's themed screens (uGUI + TMP, built from the UITheme): the elevator-dial countdown (shown all round), the PA
+    /// banner, choice lists (accuse, endorse), five vote cards that flip one by one, and the art-deco results certificate.
     /// Pure view: FinaleDirector drives it.
     /// </summary>
     public class FinaleView : MonoBehaviour
     {
         public UITheme theme;
         private RectTransform dial, needle, banner, choice, choiceList, cardRow, certificate;
-        private TextMeshProUGUI dialText, bannerText, choiceTitle, certTitle, certBody;
+        private TextMeshProUGUI dialText, bannerText, choiceTitle, certTitle, certBody, shareStatus;
         private Button choiceDone;
         private AudioSource audioSource;
         private readonly List<RectTransform> cards = new List<RectTransform>();
@@ -28,22 +29,24 @@ namespace LiftPact.Finale
         public Button ReplaySeed { get; private set; }
         public Button CopySeed { get; private set; }
         public Button ShareCard { get; private set; }
+        public Button ToMenu { get; private set; }
         public bool ResultsVisible => certificate != null && certificate.gameObject.activeSelf;
         public string CertificateText => certBody != null ? certBody.text : "";
         public string CertificateTitle => certTitle != null ? certTitle.text : "";
 
         // ------------------------------------------------------------------ countdown
 
-        /// <summary>The dial shows from 3:00; the needle sweeps down to the seal.</summary>
-        public void SetCountdown(float secondsLeft, float showFrom = 180f)
+        /// <summary>The old elevator floor dial, shown all round: the needle sweeps from one end to the seal.</summary>
+        public void SetCountdown(float secondsLeft, float total)
         {
-            bool show = secondsLeft <= showFrom && secondsLeft >= 0f;
+            bool show = secondsLeft >= 0f;
             dial.gameObject.SetActive(show);
             if (!show) return;
             int s = Mathf.CeilToInt(secondsLeft);
-            dialText.text = $"{s / 60}:{s % 60:00}";
-            dialText.color = secondsLeft <= 30f ? theme.emergencyRed : theme.cream;
-            needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-100f, 100f, Mathf.Clamp01(secondsLeft / showFrom)));
+            // The last minute says so in words: the colour never carries it alone.
+            dialText.SetText(s <= 60 ? "LAST MINUTE  {0}:{1:00}" : "{0}:{1:00}", s / 60, s % 60);
+            dialText.color = s <= 60 ? theme.emergencyRed : theme.cream;
+            needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-80f, 80f, Mathf.Clamp01(secondsLeft / Mathf.Max(1f, total))));
         }
 
         public void HideCountdown() => dial.gameObject.SetActive(false);
@@ -105,19 +108,20 @@ namespace LiftPact.Finale
 
         public void PrepareCards(int count)
         {
-            foreach (var c in cards) if (c != null) Destroy(c.gameObject);
+            foreach (var c in cards) if (c != null) Destroy(c.gameObject); // the spotlight stays
             cards.Clear();
             cardRow.gameObject.SetActive(count > 0);
         }
 
-        /// <summary>One card flips in: the name, the word (never colour alone) and the top reason.</summary>
+        /// <summary>One card flips over under the spotlight: the name, the word (never colour alone) and the top reason.</summary>
         public IEnumerator RevealCard(string voter, Color signature, bool support, bool pivotal, string reason, float seconds)
         {
             var r = DialogueView.Rect("VoteCard", cardRow);
             var le = r.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = 300; le.preferredHeight = 330;
-            DialogueView.Fill(r, theme.cream);
-            DialogueView.Outline(r.gameObject, pivotal ? theme.brass : theme.mutedInk, pivotal ? 5f : 1.5f);
+            UiKit.Paper(r, theme);
+            if (pivotal) UiKit.Frame(r, theme, 4f);
+            else DialogueView.Outline(r.gameObject, theme.mutedInk, 1.5f);
             var col = r.gameObject.AddComponent<VerticalLayoutGroup>();
             col.padding = new RectOffset(14, 14, 14, 14);
             col.spacing = 8;
@@ -137,13 +141,20 @@ namespace LiftPact.Finale
             cards.Add(r);
             Play(support ? theme.confirm : theme.refuse);
 
+            // First the card's brass back turning away, then its face turning in.
+            var back = DialogueView.Rect("Back", r);
+            back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            DialogueView.Stretch(back, 0f, 0f);
+            UiKit.Fill(back, theme.brass, theme.plaque, Image.Type.Sliced);
             float t = 0f;
-            while (t < 0.3f && !theme.reduceMotion)
+            while (t < 0.36f && !GameSettings.ReduceMotion)
             {
                 t += Time.unscaledDeltaTime;
-                r.localScale = new Vector3(Mathf.Clamp01(t / 0.3f), 1f, 1f);
+                back.gameObject.SetActive(t < 0.18f);
+                r.localScale = new Vector3(Mathf.Abs(Mathf.Cos(Mathf.Clamp01(t / 0.36f) * Mathf.PI)), 1f, 1f);
                 yield return null;
             }
+            Destroy(back.gameObject);
             r.localScale = Vector3.one;
             float wait = Time.realtimeSinceStartup + seconds;
             while (Time.realtimeSinceStartup < wait) yield return null;
@@ -159,7 +170,7 @@ namespace LiftPact.Finale
             HideChoices();
             HideCountdown();
             Banner(null);
-            certTitle.text = r.endReason == "sealed" ? "THE FLOOR SEALED" : r.playerEscaped ? "ESCAPED" : "LEFT BEHIND";
+            certTitle.text = TitleOf(r);
             certTitle.color = r.playerEscaped ? theme.emerald : theme.oxblood;
             certBody.text = Compose(r, name);
             certificate.gameObject.SetActive(true);
@@ -167,6 +178,10 @@ namespace LiftPact.Finale
         }
 
         public void HideResults() => certificate.gameObject.SetActive(false);
+
+        public static string TitleOf(RoundResult r) => r.endReason == "sealed" ? "THE FLOOR SEALED" : r.playerEscaped ? "ESCAPED" : "LEFT BEHIND";
+
+        public void SetShareStatus(string text) => shareStatus.text = text ?? "";
 
         /// <summary>The certificate text. Every number and reason comes from the RoundResult.</summary>
         public static string Compose(RoundResult r, Func<string, string> name)
@@ -228,7 +243,7 @@ namespace LiftPact.Finale
             return s.ToString();
         }
 
-        private static string Stamp(string status) => status switch
+        public static string Stamp(string status) => status switch
         {
             "Fulfilled" => "KEPT",
             "Broken" => "BROKEN",
@@ -256,6 +271,7 @@ namespace LiftPact.Finale
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
             root.AddComponent<GraphicRaycaster>();
+            root.AddComponent<TextScaler>();
             var v = root.AddComponent<FinaleView>();
             v.theme = theme;
             v.audioSource = root.AddComponent<AudioSource>();
@@ -265,19 +281,25 @@ namespace LiftPact.Finale
             v.dial = DialogueView.Rect("Dial", root.transform);
             v.dial.anchorMin = v.dial.anchorMax = new Vector2(0.5f, 1f);
             v.dial.pivot = new Vector2(0.5f, 1f);
-            v.dial.sizeDelta = new Vector2(220, 110);
+            v.dial.sizeDelta = new Vector2(256, 140);
             v.dial.anchoredPosition = new Vector2(0, -theme.safeMargin);
-            DialogueView.Fill(v.dial, theme.midnight);
-            DialogueView.Outline(v.dial.gameObject, theme.brass, 3f);
+            UiKit.Fill(v.dial, theme.dialFace != null ? Color.white : theme.midnight, theme.dialFace);
             v.needle = DialogueView.Rect("Needle", v.dial);
-            v.needle.anchorMin = v.needle.anchorMax = new Vector2(0.5f, 0f);
+            v.needle.anchorMin = v.needle.anchorMax = new Vector2(0.5f, 16f / 140f);
             v.needle.pivot = new Vector2(0.5f, 0f);
-            v.needle.sizeDelta = new Vector2(4, 92);
-            v.needle.anchoredPosition = new Vector2(0, 6);
-            DialogueView.Fill(v.needle, theme.brass);
-            v.dialText = DialogueView.MakeText(v.dial, "3:00", theme.labelFont, theme.subtitleSize, theme.cream, theme);
-            DialogueView.Stretch(v.dialText.rectTransform, 6, 4);
-            v.dialText.alignment = TextAlignmentOptions.Bottom;
+            v.needle.sizeDelta = new Vector2(10, 100);
+            UiKit.Fill(v.needle, theme.needle != null ? Color.white : theme.brass, theme.needle);
+            var clock = DialogueView.Rect("Clock", v.dial);
+            clock.anchorMin = clock.anchorMax = new Vector2(0.5f, 0f);
+            clock.pivot = new Vector2(0.5f, 1f);
+            clock.anchoredPosition = new Vector2(0, -2);
+            var clockRow = UiKit.Row(clock, 0f, TextAnchor.MiddleCenter);
+            clockRow.padding = new RectOffset(16, 16, 2, 2);
+            var clockFit = clock.gameObject.AddComponent<ContentSizeFitter>();
+            clockFit.horizontalFit = clockFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            UiKit.Fill(clock, theme.midnight);
+            v.dialText = DialogueView.MakeText(clock, "12:00", theme.labelFont, theme.labelSize + 2f, theme.cream, theme);
+            v.dialText.textWrappingMode = TextWrappingModes.NoWrap;
             v.dial.gameObject.SetActive(false);
 
             // PA banner.
@@ -285,7 +307,7 @@ namespace LiftPact.Finale
             v.banner.anchorMin = v.banner.anchorMax = new Vector2(0.5f, 1f);
             v.banner.pivot = new Vector2(0.5f, 1f);
             v.banner.sizeDelta = new Vector2(1100, 86);
-            v.banner.anchoredPosition = new Vector2(0, -(theme.safeMargin + 120));
+            v.banner.anchoredPosition = new Vector2(0, -(theme.safeMargin + 190));
             DialogueView.Fill(v.banner, theme.midnight);
             DialogueView.Outline(v.banner.gameObject, theme.brass, 2f);
             v.bannerText = DialogueView.MakeText(v.banner, "", theme.labelFont, theme.labelSize, theme.cream, theme);
@@ -297,8 +319,8 @@ namespace LiftPact.Finale
             v.choice = DialogueView.Rect("Choices", root.transform);
             v.choice.anchorMin = v.choice.anchorMax = new Vector2(0.5f, 0.5f);
             v.choice.sizeDelta = new Vector2(640, 560);
-            DialogueView.Fill(v.choice, theme.cream);
-            DialogueView.Outline(v.choice.gameObject, theme.brass, 4f);
+            UiKit.Paper(v.choice, theme);
+            UiKit.Frame(v.choice, theme);
             var cl = v.choice.gameObject.AddComponent<VerticalLayoutGroup>();
             cl.padding = new RectOffset(20, 20, 20, 20);
             cl.spacing = 12;
@@ -317,6 +339,11 @@ namespace LiftPact.Finale
 
             // Vote cards.
             v.cardRow = DialogueView.Rect("Cards", root.transform);
+            var spot = DialogueView.Rect("Spotlight", v.cardRow);
+            spot.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            spot.anchorMin = spot.anchorMax = new Vector2(0.5f, 0.5f);
+            spot.sizeDelta = new Vector2(4000f, 4000f);
+            UiKit.Fill(spot, new Color(0f, 0f, 0f, 0.62f));
             v.cardRow.anchorMin = new Vector2(0f, 0.5f);
             v.cardRow.anchorMax = new Vector2(1f, 0.5f);
             v.cardRow.sizeDelta = new Vector2(-2 * theme.safeMargin, 340);
@@ -335,8 +362,8 @@ namespace LiftPact.Finale
             var paper = DialogueView.Rect("Certificate", curtain);
             paper.anchorMin = paper.anchorMax = new Vector2(0.5f, 0.5f);
             paper.sizeDelta = new Vector2(1240, 1000);
-            DialogueView.Fill(paper, theme.cream);
-            DialogueView.Outline(paper.gameObject, theme.brass, 5f);
+            UiKit.Paper(paper, theme);
+            var paperFrame = UiKit.Frame(paper, theme);
             var pl = paper.gameObject.AddComponent<VerticalLayoutGroup>();
             pl.padding = new RectOffset(32, 32, 24, 24);
             pl.spacing = 12;
@@ -378,8 +405,11 @@ namespace LiftPact.Finale
             v.PlayAgain = DialogueView.MakeButton(buttons, "Play again", theme.brass, theme.midnight, theme.labelSize, 56f, TextAlignmentOptions.Center, theme);
             v.ReplaySeed = DialogueView.MakeButton(buttons, "Replay seed", theme.brass, theme.midnight, theme.labelSize, 56f, TextAlignmentOptions.Center, theme);
             v.CopySeed = DialogueView.MakeButton(buttons, "Copy seed", theme.brass, theme.midnight, theme.labelSize, 56f, TextAlignmentOptions.Center, theme);
-            v.ShareCard = DialogueView.MakeButton(buttons, "Share card (soon)", theme.mutedInk, theme.cream, theme.labelSize - 2, 56f, TextAlignmentOptions.Center, theme);
-            v.ShareCard.interactable = false;
+            v.ShareCard = DialogueView.MakeButton(buttons, "Save result card", theme.emerald, theme.cream, theme.labelSize, 56f, TextAlignmentOptions.Center, theme);
+            v.ToMenu = DialogueView.MakeButton(buttons, "Menu", theme.oxblood, theme.cream, theme.labelSize, 56f, TextAlignmentOptions.Center, theme);
+            v.shareStatus = DialogueView.MakeText(paper, "", theme.bodyFont, theme.smallSize, theme.mutedInk, theme);
+            v.shareStatus.alignment = TextAlignmentOptions.Center;
+            paperFrame.SetAsLastSibling();
             curtain.gameObject.SetActive(false);
             return v;
         }

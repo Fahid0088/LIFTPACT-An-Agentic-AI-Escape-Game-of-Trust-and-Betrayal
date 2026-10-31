@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 733dc89fb3092f942a980dd128c8fa85, type: 3}
+  m_Name: UiLibrary
+  m_EditorClassIdentifier: LiftPact.Runtime::LiftPact.UI.UiLibrary
+  hud: {fileID: 7532711304045755579, guid: bd7adbbab9916c342a7698f432e08ba9, type: 3}
+  ledger: {fileID: 2863922234813166882, guid: 32bfef4da156bd9438e1613b138a8e39, type: 3}
+  dossier: {fileID: 5662228596470497652, guid: 895f168f720807d4ab68ba263af8a184, type: 3}
+  board: {fileID: 5019053019829459829, guid: 7b0709f427e536743b9d063888fe2e2d, type: 3}
+  pause: {fileID: 2423992368301667323, guid: a6da830f909490c498da283ab650be77, type: 3}
+  settings: {fileID: 3162784258910607410, guid: f57cb5673e2a0a24d8f1d47f02d700c5, type: 3}
+  howTo: {fileID: 874301790111628195, guid: 9bd03efc398d36d45a57900c1ee9f5b8, type: 3}
+  credits: {fileID: 7645734047704632894, guid: 74b5521f60ccd3847bee5c7fbf4aa647, type: 3}
+  menu: {fileID: 2121479859023267200, guid: 04204f48346011647a54e95ece15a63b, type: 3}
+  intro: {fileID: 6840041230140588940, guid: 18794d6381aaef64388ff25de3aea227, type: 3}
+  shareCard: {fileID: 8614103461068718980, guid: b16cc2ad73215254bbc2c311cd432cbf, type: 3}

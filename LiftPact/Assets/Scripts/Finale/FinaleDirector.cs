@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using LiftPact.Agents;
 using LiftPact.Core;
 using LiftPact.Player;
@@ -58,17 +57,33 @@ namespace LiftPact.Finale
             if (!Active) return;   // experiments: ExperimentDirector runs the engine directly
             round = RoundManager.Instance;
             View = FinaleView.Build(theme != null ? theme : UITheme.CreateRuntimeDefault());
-            View.PlayAgain.onClick.AddListener(() => Restart(null));
-            View.ReplaySeed.onClick.AddListener(() => Restart(round.Seed));
-            View.CopySeed.onClick.AddListener(() => GUIUtility.systemCopyBuffer = round.Seed.ToString());
+            View.PlayAgain.onClick.AddListener(() => GameFlow.Restart(null));
+            View.ReplaySeed.onClick.AddListener(() => GameFlow.Restart(round.Seed));
+            View.CopySeed.onClick.AddListener(() =>
+            {
+                WebBridge.CopyText(round.Seed.ToString());
+                View.SetShareStatus($"Seed {round.Seed} copied.");
+            });
+            View.ShareCard.onClick.AddListener(SaveShareCard);
+            View.ToMenu.onClick.AddListener(GameFlow.ToMenu);
             StartCoroutine(Run());
         }
 
-        private static void Restart(int? seed)
+        /// <summary>Renders and saves the 1200×630 result card. Returns the file's path (or, on the web, its name).</summary>
+        public string SaveShareCard(string directory)
         {
-            RoundManager.SeedOverride = seed;
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            var card = GameUi.Instance != null ? GameUi.Instance.ShareCard : null;
+            if (card == null || Result == null) return null;
+            var tex = card.Render(Result, ClaimName);
+            byte[] png = tex.EncodeToPNG();
+            Destroy(tex);
+            return WebBridge.SaveFile($"liftpact_seed{Result.seed}.png", png, directory);
+        }
+
+        private void SaveShareCard()
+        {
+            string where = SaveShareCard(null);
+            View.SetShareStatus(where != null ? "Saved: " + where : "Couldn't make the card.");
         }
 
         private void Update()
@@ -80,10 +95,13 @@ namespace LiftPact.Finale
 
         private IEnumerator Run()
         {
+            // The menu and the intro come first; nothing is on the clock until they're done.
+            while (GameFlow.InFrontEnd) yield return null;
+
             // The round itself: count down to the seal, or to the working elevator.
             while (!round.World.HasFlag(WorldFlags.ElevatorOperational) && round.GameTime < round.RoundSeconds)
             {
-                View.SetCountdown(round.RoundSeconds - round.GameTime);
+                View.SetCountdown(round.RoundSeconds - round.GameTime, round.RoundSeconds);
                 yield return null;
             }
             View.HideCountdown();
@@ -91,7 +109,7 @@ namespace LiftPact.Finale
             var tools = agents.Select(a => a.GetComponent<NpcBrainDriver>()?.Context).FirstOrDefault(c => c != null);
             if (tools == null) yield break;
             Engine = new FinaleEngine(tools, agents.Select(a => a.Mind), round.Seed, round.Setup.saboteurId, round.Contributions.Score);
-            Engine.Result.condition = Condition.C.ToString();
+            Engine.Result.condition = GameFlow.PlayCondition.ToString();
 
             if (!round.World.HasFlag(WorldFlags.ElevatorOperational))
             {

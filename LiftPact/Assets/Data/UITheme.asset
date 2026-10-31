@@ -15,7 +15,8 @@ MonoBehaviour:
   titleFont: {fileID: 11400000, guid: 333b1b20dc70fd2448bc62958623f90b, type: 2}
   subtitleFont: {fileID: 11400000, guid: cafb13c0f19eb2e4ab017145368894a2, type: 2}
   labelFont: {fileID: 11400000, guid: 429034b242617d14e975b1908222fe7a, type: 2}
-  bodyFont: {fileID: 0}
+  bodyFont: {fileID: 11400000, guid: e4abafaadbf6ba440a31f2fc7b13c6a2, type: 2}
+  debugFont: {fileID: 12800000, guid: bf5f8e14e989eb442931605d7942bb6a, type: 3}
   brass: {r: 0.7882353, g: 0.63529414, b: 0.15294118, a: 1}
   cream: {r: 0.92941177, g: 0.8901961, b: 0.8, a: 1}
   oxblood: {r: 0.41960785, g: 0.11764706, b: 0.14117648, a: 1}
@@ -25,15 +26,52 @@ MonoBehaviour:
   safeGreen: {r: 0.4862745, g: 1, b: 0.6039216, a: 1}
   ink: {r: 0.105882354, g: 0.101960786, b: 0.09019608, a: 1}
   mutedInk: {r: 0.2901961, g: 0.26666668, b: 0.21176471, a: 1}
+  penInk: {r: 0.11372549, g: 0.16470589, b: 0.33333334, a: 1}
+  amberInk: {r: 0.43137255, g: 0.2627451, b: 0, a: 1}
+  leather: {r: 0.22745098, g: 0.1254902, b: 0.08627451, a: 1}
+  cork: {r: 0.6117647, g: 0.45490196, b: 0.28235295, a: 1}
+  redString: {r: 0.7019608, g: 0.1254902, b: 0.16470589, a: 1}
   titleSize: 40
   subtitleSize: 32
   labelSize: 22
   bodySize: 22
-  smallSize: 18
+  smallSize: 20
   safeMargin: 16
   padding: 14
   spacing: 8
   panelWidth: 600
+  brassFrame: {fileID: 21300000, guid: 44f742e265bab5d40ac9646f90ee639e, type: 3}
+  plaque: {fileID: 21300000, guid: 13528e8a99436a540a8cfd3469a4e8d2, type: 3}
+  paper: {fileID: 21300000, guid: d7028d16a6cc2ff43bb3998a315f6a8b, type: 3}
+  leatherGrain: {fileID: 21300000, guid: 5600735bcc77ac9468e8b9d317d94ae2, type: 3}
+  corkGrain: {fileID: 21300000, guid: 1f6cfaf5cc38d2445aa2c1a60cf257c4, type: 3}
+  ruled: {fileID: 21300000, guid: ba52586da81723241ae9de0a54d57753, type: 3}
+  polaroid: {fileID: 21300000, guid: 209afc5c92abd0f43b5f5324a4084c91, type: 3}
+  dialFace: {fileID: 21300000, guid: 4132b00626fa81c4ea865c1262910e30, type: 3}
+  needle: {fileID: 21300000, guid: f3e8f779b34f17445bc3e7c7f783023e, type: 3}
+  stampRing: {fileID: 21300000, guid: ace2b00bee1b2a0428ed51bd99a1c5ea, type: 3}
+  pin: {fileID: 21300000, guid: 65907e912dffd1a4c801eb45fa068d0a, type: 3}
+  crosshair: {fileID: 21300000, guid: 4cdcd56418b25f54492fd9328c64ec35, type: 3}
+  iconCheck: {fileID: 21300000, guid: d1f552e09a1d5844ca22184a46500505, type: 3}
+  iconCross: {fileID: 21300000, guid: 7428c5b5ae045444d93e3833a86a1408, type: 3}
+  iconHourglass: {fileID: 21300000, guid: 600984babe7c3614995e905fe2907cf1, type: 3}
+  iconActive: {fileID: 21300000, guid: b24c9f25a267a19418262c4cd39b84ec, type: 3}
+  iconWaiting: {fileID: 21300000, guid: 11624dce8c331ca42bc9df88e472ed8d, type: 3}
+  iconEvidence: {fileID: 21300000, guid: 6e45b8d090339f547ac869a2bd113834, type: 3}
+  iconKey: {fileID: 21300000, guid: dd1fcc091d73ed74ea4f1d1a65bf936a, type: 3}
+  iconTalk: {fileID: 21300000, guid: 57347620c5ebf8e45a26d09b7d397709, type: 3}
+  iconPact: {fileID: 21300000, guid: ba931298a31d6df4d926db086148f645, type: 3}
+  iconLedger: {fileID: 21300000, guid: cbb4de12b2fac4f47b8e23301af0ea9d, type: 3}
+  iconDossier: {fileID: 21300000, guid: f546c65998fcf11468e88a51082ce50a, type: 3}
+  iconBoard: {fileID: 21300000, guid: 9795e90986dbe234aa27a167d36e6e3b, type: 3}
+  iconTorch: {fileID: 21300000, guid: b38bc06ec72644942a92b6ca61df579e, type: 3}
+  iconMove: {fileID: 21300000, guid: 50a292cb3e995a84fbc3a449b5e1c6ed, type: 3}
+  iconMouse: {fileID: 21300000, guid: 1ad49b9fd0ea87c43b2d3deb0271a339, type: 3}
+  iconVote: {fileID: 21300000, guid: 976f2838dca63e34796c56f99e8f148d, type: 3}
+  iconDoor: {fileID: 21300000, guid: 036b94ca63bc81b47b5907032c361da9, type: 3}
+  plaquePrefab: {fileID: 3597707547605933327, guid: 6f92d2d24b707cc4993eb321b78acd34, type: 3}
+  panelPrefab: {fileID: 1821508341876385865, guid: 9b23aa394f953314898c568465dac269, type: 3}
+  hover: {fileID: 8300000, guid: 6b6876b714623b143be444c53e704fb5, type: 3}
   click: {fileID: 8300000, guid: 6b6876b714623b143be444c53e704fb5, type: 3}
   open: {fileID: 8300000, guid: 99bbd629727d7614b801e3dac3c903b3, type: 3}
   close: {fileID: 8300000, guid: 2803d9452c7df694c931673f4dfff85f, type: 3}
@@ -42,4 +80,4 @@ MonoBehaviour:
   stamp: {fileID: 8300000, guid: accf99d54b3b9c14584beaa73e66aaa4, type: 3}
   attention: {fileID: 8300000, guid: b2a29f02ea22cff4c9e1240347a4ab0e, type: 3}
   volume: 0.6
-  reduceMotion: 0
+  licences: {fileID: 4900000, guid: 14e9feceb271e4046a0abb0759b67349, type: 3}

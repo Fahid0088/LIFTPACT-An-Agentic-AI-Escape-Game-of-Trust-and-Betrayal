@@ -18,7 +18,7 @@ namespace LiftPact.DebugTools
     /// Subjective-Logic trust and suspicion), never chain-of-thought.
     /// Controls: F2 toggle · 1-5 select NPC · hold Left Alt to free the mouse (click an NPC or use the panel) ·
     /// F9 export every NPC's memories to JSON.
-    /// IMGUI for speed of development; it is a self-contained component so it can be restyled later.
+    /// IMGUI, in the hotel's palette (DebugSkin). Research mode only: see ResearchTools.
     /// </summary>
     public class AgentInspector : MonoBehaviour
     {
@@ -120,14 +120,11 @@ namespace LiftPact.DebugTools
         private void BuildStyles()
         {
             if (label != null) return;
-            var bg = new Texture2D(1, 1);
-            bg.SetPixel(0, 0, new Color(0.03f, 0.03f, 0.06f, 0.92f));
-            bg.Apply();
-            box = new GUIStyle(GUI.skin.box) { normal = { background = bg } };
-            label = new GUIStyle(GUI.skin.label) { fontSize = fontSize, richText = true, wordWrap = true, normal = { textColor = new Color(0.92f, 0.92f, 0.88f) } };
-            small = new GUIStyle(label) { fontSize = fontSize - 2, normal = { textColor = new Color(0.62f, 0.66f, 0.72f) } };
-            header = new GUIStyle(label) { fontSize = fontSize + 5, fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.8f, 0.45f) } };
-            button = new GUIStyle(GUI.skin.button) { fontSize = fontSize - 1 };
+            box = DebugSkin.Box();
+            label = DebugSkin.Label(fontSize);
+            small = DebugSkin.Small(label, fontSize - 2);
+            header = DebugSkin.Header(label, fontSize + 5);
+            button = DebugSkin.Button(fontSize - 1);
         }
 
         private void OnGUI()

@@ -115,14 +115,18 @@ namespace LiftPact.World
             var round = RoundManager.Instance;
             if (round == null) return;
             string room = round.World.GetCharacterRoom(CharacterIdentity.PlayerId);
+            float sfx = GameSettings.SfxVolume, music = GameSettings.MusicVolume;
             foreach (var kv in ambience)
-                kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, kv.Key == room ? 0.45f : 0f, Time.deltaTime / AmbienceFade);
+                kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, kv.Key == room ? 0.45f * sfx : 0f, Time.unscaledDeltaTime / AmbienceFade);
+            if (musicBase != null) musicBase.volume = 0.1f * music;
+            stinger.volume = player2D.volume = sfx;
+            foreach (var w in walkers) if (w.source != null) w.source.volume = (w.id == CharacterIdentity.PlayerId ? 0.3f : 0.5f) * sfx;
 
             var stage = FinaleDirector.Instance != null ? FinaleDirector.Instance.Stage : FinaleStage.Running;
             bool inFinale = stage != FinaleStage.Running;
             float left = round.RoundSeconds - round.GameTime;
-            Fade(musicTension, inFinale || left <= 180f ? 0.14f : 0f);
-            Fade(musicFinale, inFinale ? 0.18f : 0f);
+            Fade(musicTension, (inFinale || left <= 180f ? 0.14f : 0f) * music);
+            Fade(musicFinale, (inFinale ? 0.18f : 0f) * music);
 
             string want = inFinale ? "Finale" : round.World.HasFlag("restore_power") ? "Powered" : "Blackout";
             if (want != snapshot)
@@ -149,7 +153,7 @@ namespace LiftPact.World
 
         private static void Fade(AudioSource s, float target)
         {
-            if (s != null) s.volume = Mathf.MoveTowards(s.volume, target, Time.deltaTime * 0.1f);
+            if (s != null) s.volume = Mathf.MoveTowards(s.volume, target, Time.unscaledDeltaTime * 0.1f);
         }
 
         private void Step(AudioSource source, string room)

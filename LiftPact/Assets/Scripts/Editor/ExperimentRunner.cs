@@ -21,6 +21,7 @@ namespace LiftPact.EditorTools
     public static class ExperimentRunner
     {
         public const string ScenePath = "Assets/Scenes/Hotel_Greybox.unity";
+        public const string GamePath = "Builds/Game/LiftPact.exe";
         public static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
         public static string RunnerPath => Path.Combine(Application.dataPath, "..", "Builds", "ExperimentRunner", "LiftPactRunner.exe");
 
@@ -73,6 +74,34 @@ namespace LiftPact.EditorTools
         {
             var report = BuildRunner();
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        /// <summary>The playable game for testers and demos: LiftPact/Builds/Game/LiftPact.exe (the same scene, menu first).</summary>
+        [MenuItem("LiftPact/Build Game (Windows)")]
+        public static void BuildGameMenu()
+        {
+            var report = BuildGame();
+            EditorUtility.DisplayDialog("LIFTPACT", report.summary.result == BuildResult.Succeeded
+                ? "Game built:\n" + Path.GetFullPath(GamePath) : "Build failed — see the Console.", "OK");
+        }
+
+        public static void BuildGameCli()
+        {
+            var report = BuildGame();
+            EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        public static BuildReport BuildGame()
+        {
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = GamePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None,
+            });
+            Debug.Log($"[LIFTPACT] Game build: {report.summary.result}, {report.summary.totalSize / (1024 * 1024)} MB → {Path.GetFullPath(GamePath)}");
+            return report;
         }
 
         public static BuildReport BuildRunner()

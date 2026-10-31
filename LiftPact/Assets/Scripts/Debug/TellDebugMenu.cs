@@ -37,17 +37,23 @@ namespace LiftPact.DebugTools
             result = null;
         }
 
+        /// <summary>Research mode was switched off with the menu open: don't leave the player frozen.</summary>
+        private void OnDisable()
+        {
+            if (!visible) return;
+            visible = false;
+            FirstPersonController.InputBlocked = false;
+            FirstPersonController.SetCursorLocked(true);
+        }
+
         private void BuildStyles()
         {
             if (label != null) return;
-            var bg = new Texture2D(1, 1);
-            bg.SetPixel(0, 0, new Color(0.05f, 0.03f, 0.02f, 0.92f));
-            bg.Apply();
-            box = new GUIStyle(GUI.skin.box) { normal = { background = bg } };
-            label = new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, wordWrap = true, normal = { textColor = new Color(0.95f, 0.9f, 0.82f) } };
-            small = new GUIStyle(label) { fontSize = 15, normal = { textColor = new Color(0.7f, 0.68f, 0.62f) } };
-            header = new GUIStyle(label) { fontSize = 22, fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.75f, 0.4f) } };
-            button = new GUIStyle(GUI.skin.button) { fontSize = 15 };
+            box = DebugSkin.Box();
+            label = DebugSkin.Label(17);
+            small = DebugSkin.Small(label, 15);
+            header = DebugSkin.Header(label, 22);
+            button = DebugSkin.Button(15);
         }
 
         private void OnGUI()

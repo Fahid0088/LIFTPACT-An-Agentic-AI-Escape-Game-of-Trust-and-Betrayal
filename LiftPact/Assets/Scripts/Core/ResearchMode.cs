@@ -1,9 +1,9 @@
 namespace LiftPact.Core
 {
     /// <summary>
-    /// Research mode (F10, or -research on the command line): keeps the research-only tools that normal play no longer
-    /// needs, such as the template pact menu (P). Normal play makes pacts and claims in dialogue. The Agent Inspector
-    /// (F2) and debug panels stay available in both modes for the course demo.
+    /// Research mode (the menu's toggle, F10, or -research on the command line): the only way to the research tools, namely
+    /// the world panel (F1), Agent Inspector (F2), tell menu (F3), template pacts (P), the condition selector and the
+    /// HUD's experiment overlay. Normal play makes pacts and claims in dialogue. See DebugTools.ResearchTools.
     /// </summary>
     public static class ResearchMode
     {

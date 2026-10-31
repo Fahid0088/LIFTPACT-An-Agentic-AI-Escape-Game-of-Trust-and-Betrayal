@@ -1,4 +1,5 @@
 using UnityEngine;
+using LiftPact.Core;
 
 namespace LiftPact.Player
 {
@@ -43,9 +44,9 @@ namespace LiftPact.Player
 
         private void Look()
         {
-            Vector2 delta = InputReader.LookDelta * lookSensitivity;
+            Vector2 delta = InputReader.LookDelta * lookSensitivity * GameSettings.Sensitivity;
             transform.Rotate(0f, delta.x, 0f);
-            pitch = Mathf.Clamp(pitch - delta.y, -80f, 80f);
+            pitch = Mathf.Clamp(pitch + (GameSettings.InvertY ? delta.y : -delta.y), -80f, 80f);
             if (cameraPivot != null) cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
 

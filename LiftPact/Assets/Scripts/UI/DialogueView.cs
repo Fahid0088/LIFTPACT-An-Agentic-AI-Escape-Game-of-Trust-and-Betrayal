@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LiftPact.Core;
 
 namespace LiftPact.UI
 {
@@ -40,6 +41,8 @@ namespace LiftPact.UI
         public Button cardConfirm, cardCancel;
         public TextMeshProUGUI cardConfirmLabel, cardCancelLabel;
         public TextMeshProUGUI stampText;
+        public Image stampRing;
+        public RectTransform stampPlate;
         public RectTransform initiative;
         public TextMeshProUGUI initiativeText;
         public AudioSource audioSource;
@@ -159,6 +162,7 @@ namespace LiftPact.UI
                 typing = t;
                 typewriter = StartCoroutine(Typewriter(t, who.Length));
             }
+            GetComponent<TextScaler>()?.Refresh();
             StartCoroutine(ScrollToBottom());
         }
 
@@ -169,7 +173,8 @@ namespace LiftPact.UI
             float shown = Mathf.Min(total, CountVisible(t, startVisible));
             while (shown < total)
             {
-                shown += Time.unscaledDeltaTime * 60f;
+                float cps = GameSettings.TextCps;
+                shown = float.IsInfinity(cps) ? total : shown + Time.unscaledDeltaTime * cps;
                 t.maxVisibleCharacters = Mathf.Min(total, (int)shown);
                 yield return null;
             }
@@ -269,17 +274,20 @@ namespace LiftPact.UI
         private IEnumerator StampRoutine(string text, Color color)
         {
             stampText.text = text;
-            stampText.gameObject.SetActive(true);
+            stampPlate.gameObject.SetActive(true);
+            stampRing.color = color;
+            var fade = stampPlate.GetComponent<CanvasGroup>();
             float t = 0f;
             while (t < 2.4f)
             {
                 t += Time.unscaledDeltaTime;
-                float punch = theme.reduceMotion ? 1f : Mathf.Lerp(1.6f, 1f, Mathf.Clamp01(t / 0.18f));
-                stampText.rectTransform.localScale = Vector3.one * punch;
-                stampText.color = new Color(color.r, color.g, color.b, t < 1.8f ? 1f : Mathf.Clamp01((2.4f - t) / 0.6f));
+                float punch = GameSettings.ReduceMotion ? 1f : Mathf.Lerp(1.6f, 1f, Mathf.Clamp01(t / 0.18f));
+                stampPlate.localScale = Vector3.one * punch;
+                stampText.color = color;
+                fade.alpha = t < 1.8f ? 1f : Mathf.Clamp01((2.4f - t) / 0.6f);
                 yield return null;
             }
-            stampText.gameObject.SetActive(false);
+            stampPlate.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ initiative plaque
@@ -322,6 +330,7 @@ namespace LiftPact.UI
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
             root.AddComponent<GraphicRaycaster>();
+            root.AddComponent<TextScaler>();
             var view = root.AddComponent<DialogueView>();
             view.theme = theme;
             view.audioSource = root.AddComponent<AudioSource>();
@@ -334,8 +343,8 @@ namespace LiftPact.UI
             panel.anchorMin = new Vector2(1, 0); panel.anchorMax = new Vector2(1, 1); panel.pivot = new Vector2(1, 0.5f);
             panel.sizeDelta = new Vector2(theme.panelWidth, -2 * m);
             panel.anchoredPosition = new Vector2(-m, 0);
-            Fill(panel, theme.cream);
-            Outline(panel.gameObject, theme.brass, 3f);
+            UiKit.Paper(panel, theme);
+            var panelFrame = UiKit.Frame(panel, theme);
             var col = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             col.padding = new RectOffset(0, 0, 0, (int)pad);
             col.spacing = theme.spacing;
@@ -358,6 +367,7 @@ namespace LiftPact.UI
             view.signatureBar = bar.gameObject.AddComponent<Image>();
             view.nameText = MakeText(header, "NAME", theme.titleFont, theme.titleSize, theme.cream, theme);
             view.nameText.textWrappingMode = TextWrappingModes.NoWrap;
+            view.nameText.alignment = TextAlignmentOptions.MidlineLeft;
             view.nameText.overflowMode = TextOverflowModes.Ellipsis;
             view.nameText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             view.moodText = MakeText(header, "neutral", theme.labelFont, theme.labelSize, theme.cream, theme);
@@ -381,7 +391,7 @@ namespace LiftPact.UI
             info.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             var il = info.gameObject.AddComponent<VerticalLayoutGroup>();
             il.spacing = 6; il.childControlHeight = il.childControlWidth = true; il.childForceExpandHeight = false;
-            view.roleText = MakeText(info, "", theme.subtitleFont, theme.labelSize, theme.ink, theme);
+            view.roleText = MakeText(info, "", theme.bodyFont, theme.labelSize, theme.ink, theme);
             view.turnsText = MakeText(info, "", theme.labelFont, theme.smallSize, theme.mutedInk, theme);
             view.hintText = MakeText(info, "Type to talk, or use the plaques below.\nEnter: say · 1–9: choose · Esc: leave", theme.bodyFont, theme.smallSize, theme.mutedInk, theme);
 
@@ -390,7 +400,7 @@ namespace LiftPact.UI
             logGo.transform.SetParent(panel, false);
             var logRect = (RectTransform)logGo.transform;
             logGo.AddComponent<LayoutElement>().flexibleHeight = 1;
-            Fill(logRect, Color.Lerp(theme.cream, Color.white, 0.35f));
+            UiKit.Fill(logRect, Color.Lerp(theme.cream, Color.white, 0.35f), theme.paper, Image.Type.Tiled);
             var scroll = view.logScroll = logGo.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -415,15 +425,15 @@ namespace LiftPact.UI
 
             // chips (brass plaques, two rows of four)
             var chipsRect = Rect("Chips", panel);
-            Layout(chipsRect, 2 * 46 + 8);
+            Layout(chipsRect, 2 * 52 + 8);
             var grid = chipsRect.gameObject.AddComponent<GridLayoutGroup>();
             grid.padding = new RectOffset((int)pad, (int)pad, 0, 0);
-            grid.cellSize = new Vector2((theme.panelWidth - 2 * pad - 3 * 8) / 4f, 46);
+            grid.cellSize = new Vector2((theme.panelWidth - 2 * pad - 3 * 8) / 4f, 52);
             grid.spacing = new Vector2(8, 8);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 4;
             foreach (var label in ChipLabels)
-                view.chips.Add(MakeButton(chipsRect, label, theme.brass, theme.midnight, theme.smallSize, 46, TextAlignmentOptions.Center, theme));
+                view.chips.Add(MakeButton(chipsRect, label, theme.brass, theme.midnight, 18f, 52, TextAlignmentOptions.Center, theme));
 
             // input row
             var inputRow = Rect("InputRow", panel);
@@ -433,7 +443,7 @@ namespace LiftPact.UI
             ir.spacing = 8; ir.childControlHeight = ir.childControlWidth = true; ir.childForceExpandWidth = false;
             view.input = MakeInput(inputRow, theme);
             view.input.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            view.toneButton = MakeButton(inputRow, "Tone: friendly", theme.emerald, theme.cream, theme.smallSize - 2, 54, TextAlignmentOptions.Center, theme);
+            view.toneButton = MakeButton(inputRow, "Tone: friendly", theme.emerald, theme.cream, 18f, 54, TextAlignmentOptions.Center, theme);
             view.toneButton.gameObject.AddComponent<LayoutElement>().preferredWidth = 120;
             view.toneLabel = view.toneButton.GetComponentInChildren<TextMeshProUGUI>();
             view.sendButton = MakeButton(inputRow, "Say", theme.oxblood, theme.cream, theme.labelSize, 54, TextAlignmentOptions.Center, theme);
@@ -444,7 +454,7 @@ namespace LiftPact.UI
             choice.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             Stretch(choice, 12, 12);
             choice.offsetMax = new Vector2(-12, -(92 + 12));
-            Fill(choice, theme.cream);
+            UiKit.Paper(choice, theme);
             Outline(choice.gameObject, theme.oxblood, 2f);
             var chl = choice.gameObject.AddComponent<VerticalLayoutGroup>();
             chl.padding = new RectOffset((int)pad, (int)pad, (int)pad, (int)pad);
@@ -461,8 +471,8 @@ namespace LiftPact.UI
             card.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             Stretch(card, 12, 12);
             card.offsetMax = new Vector2(-12, -(92 + 12));
-            Fill(card, theme.cream);
-            Outline(card.gameObject, theme.brass, 4f);
+            UiKit.Paper(card, theme);
+            UiKit.Frame(card, theme);
             var cdl = card.gameObject.AddComponent<VerticalLayoutGroup>();
             cdl.padding = new RectOffset(22, 22, 22, 22);
             cdl.spacing = 14; cdl.childControlHeight = cdl.childControlWidth = true; cdl.childForceExpandHeight = false;
@@ -485,16 +495,22 @@ namespace LiftPact.UI
             card.gameObject.SetActive(false);
 
             // ---- stamp (screen centre, left of the panel)
-            view.stampText = MakeText(root.transform, "PACT SEALED", theme.titleFont, 96, theme.brass, theme);
-            var sr = view.stampText.rectTransform;
-            sr.anchorMin = sr.anchorMax = new Vector2(0.4f, 0.62f);
-            sr.sizeDelta = new Vector2(1100, 160);
-            sr.localRotation = Quaternion.Euler(0, 0, 8f);
+            view.stampPlate = Rect("StampPlate", root.transform);
+            var sr = view.stampPlate;
+            sr.anchorMin = sr.anchorMax = new Vector2(0.345f, 0.62f);
+            sr.sizeDelta = new Vector2(1040, 150);
+            sr.localRotation = Quaternion.Euler(0, 0, 6f);
+            Fill(sr, theme.midnight);
+            sr.gameObject.AddComponent<CanvasGroup>();
+            view.stampText = MakeText(sr, "PACT SEALED", theme.titleFont, 84, theme.brass, theme);
+            Stretch(view.stampText.rectTransform, 12, 4);
             view.stampText.alignment = TextAlignmentOptions.Center;
             view.stampText.textWrappingMode = TextWrappingModes.NoWrap;
-            view.stampText.outlineWidth = 0.18f;
-            view.stampText.outlineColor = theme.midnight;
-            view.stampText.gameObject.SetActive(false);
+            var ring = Rect("Ring", sr);
+            Stretch(ring, 0, 0);
+            view.stampRing = UiKit.Fill(ring, theme.brass, theme.stampRing, Image.Type.Sliced);
+            view.stampRing.fillCenter = false;
+            sr.gameObject.SetActive(false);
 
             // ---- initiative plaque (bottom centre)
             var plaque = view.initiative = Rect("Initiative", root.transform);
@@ -509,6 +525,7 @@ namespace LiftPact.UI
             view.initiativeText.alignment = TextAlignmentOptions.Center;
             plaque.gameObject.SetActive(false);
 
+            panelFrame.SetAsLastSibling();
             panel.gameObject.SetActive(false);
             return view;
         }
@@ -532,6 +549,7 @@ namespace LiftPact.UI
         {
             var le = r.gameObject.GetComponent<LayoutElement>() ?? r.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = le.minHeight = height;
+            le.flexibleHeight = 0f;
         }
 
         internal static Image Fill(RectTransform r, Color c)
@@ -569,24 +587,8 @@ namespace LiftPact.UI
         private Button MakeButton(Transform parent, string label, Color bg, Color fg, float size, float height, TextAlignmentOptions align) =>
             MakeButton(parent, label, bg, fg, size, height, align, theme);
 
-        internal static Button MakeButton(Transform parent, string label, Color bg, Color fg, float size, float height, TextAlignmentOptions align, UITheme theme)
-        {
-            var r = Rect("Button", parent);
-            Layout(r, height);
-            var img = Fill(r, bg);
-            var b = r.gameObject.AddComponent<Button>();
-            b.targetGraphic = img;
-            var colors = b.colors;
-            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f);
-            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f);
-            colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.6f);
-            b.colors = colors;
-            var t = MakeText(r, label, theme.labelFont, size, fg, theme);
-            Stretch(t.rectTransform, 10, 2);
-            t.alignment = align;
-            t.textWrappingMode = TextWrappingModes.Normal;
-            return b;
-        }
+        internal static Button MakeButton(Transform parent, string label, Color bg, Color fg, float size, float height, TextAlignmentOptions align, UITheme theme) =>
+            UiKit.Plaque(parent, theme, label, bg, fg, size, height, align);
 
         private static TMP_InputField MakeInput(Transform parent, UITheme theme)
         {
@@ -597,7 +599,7 @@ namespace LiftPact.UI
             var area = Rect("Text Area", r);
             Stretch(area, 12, 6);
             area.gameObject.AddComponent<RectMask2D>();
-            var placeholder = MakeText(area, $"Say something (max {MaxInput} characters)…", theme.bodyFont, theme.bodySize - 2, theme.mutedInk, theme);
+            var placeholder = MakeText(area, "Say something…", theme.bodyFont, theme.bodySize - 2, theme.mutedInk, theme);
             placeholder.fontStyle = FontStyles.Italic;
             placeholder.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(placeholder.rectTransform, 0, 0);

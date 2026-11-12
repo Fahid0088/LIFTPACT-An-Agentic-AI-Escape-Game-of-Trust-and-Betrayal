@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use LIFTPACT or VOW, please cite it as below."
+title: "LIFTPACT: An Agentic AI Escape Game of Trust and Betrayal"
+abstract: >-
+  An agentic-AI escape game and research testbed. VOW (Verified Obligations & Witnesses) compiles promises made in
+  conversation into engine-checked commitments with runtime monitors, gates each character's memory by what it
+  witnessed, propagates trust with Subjective Logic, and explains votes with exact Shapley values. The evaluation asks
+  whether checked promises stop a promise-breaker from exploiting the group over time.
+type: software
+authors:
+  - given-names: Muhammad Fahid
+    family-names: Imran
+repository-code: "https://github.com/Fahid0088/LIFTPACT-An-Agentic-AI-Escape-Game-of-Trust-and-Betrayal"
+license: MIT
+version: "1.0.0"
+keywords:
+  - agentic AI
+  - LLM agents
+  - multi-agent systems
+  - commitments
+  - runtime verification
+  - subjective logic
+  - Shapley values
+  - game AI
+  - Unity
+# The Zenodo DOI is added here once the release is archived (DEPLOY.md, "Release and Zenodo").

@@ -10,5 +10,6 @@ COPY app ./app
 COPY contract ./contract
 
 # Secrets come from the host's environment settings (never baked into the image).
+# Hosts such as Render set PORT; locally it is 8000.
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -46,7 +46,21 @@ namespace LiftPact.Tests
         }
 
         [UnityTest]
-        public IEnumerator CaptureRooms_UnpoweredAndPowered()
+        public IEnumerator CaptureRooms_UnpoweredAndPowered() => CaptureRooms("");
+
+        /// <summary>The same gate on the "Web" quality level (cheaper shadows and lights), which the Web build uses by default.</summary>
+        [UnityTest]
+        public IEnumerator CaptureRooms_WebQuality()
+        {
+            int web = System.Array.IndexOf(QualitySettings.names, "Web");
+            Assert.GreaterOrEqual(web, 0, "No \"Web\" quality level: run LiftPact ▸ Create Web Quality Level.");
+            int before = QualitySettings.GetQualityLevel();
+            QualitySettings.SetQualityLevel(web, true);
+            try { yield return CaptureRooms("web_"); }
+            finally { QualitySettings.SetQualityLevel(before, true); }
+        }
+
+        private IEnumerator CaptureRooms(string prefix)
         {
             RoundManager.SeedOverride = 4242;
             SceneManager.LoadScene("Hotel_Greybox");
@@ -76,12 +90,12 @@ namespace LiftPact.Tests
                     cc.enabled = true;
                     yield return null;
                     yield return null;
-                    float lum = Capture(cam, $"{v.name}_{(powered ? "powered" : "unpowered")}");
+                    float lum = Capture(cam, $"{prefix}{v.name}_{(powered ? "powered" : "unpowered")}");
                     results.Add($"{v.name}/{(powered ? "on" : "off")}={lum:0.000}");
                     if (lum < (powered ? 0.15f : 0.08f)) tooDark.Add($"{v.name}/{(powered ? "on" : "off")}={lum:0.000}");
                 }
             }
-            Debug.Log("[LIFTPACT TEST] CAPTURE SUMMARY " + string.Join(" ", results) + " dir=" + Path.Combine(Application.persistentDataPath, "captures"));
+            Debug.Log($"[LIFTPACT TEST] CAPTURE SUMMARY {prefix}" + string.Join(" ", results) + " dir=" + Path.Combine(Application.persistentDataPath, "captures"));
             Assert.IsEmpty(tooDark, "Views below the readability floor: " + string.Join(", ", tooDark));
         }
     }

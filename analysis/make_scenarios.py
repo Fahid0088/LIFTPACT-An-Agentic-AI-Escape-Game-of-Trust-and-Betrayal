@@ -226,7 +226,8 @@ DEMOS = {
         "probes": [psa("q1")]}),
     "demo7_betrayal_cascade": ("Betrayal cascade (RQ6)", "A witness sees the betrayal, gossip carries it, trust falls person by person. Watch the table.", {
         "starting": [FUSE], "roundSeconds": 300, "followUp": True,
-        "steps": [PAIR, pact_give(), pact_give(to="$a", name="p2"), step("wait", seconds=20), step("give", to="$a", item=FUSE, as_="e1", key="betrayal", kept="p2", broken="p1")],
+        "steps": [SPLIT, PAIR, pact_give(deadline=200), pact_give(to="$a", name="p2", deadline=200), step("wait", seconds=10),
+                  step("give", to="$a", item=FUSE, as_="e1", key="betrayal", kept="p2", broken="p1")],
         "probes": []}),
 }
 

@@ -6,6 +6,10 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/LICENSE
+!/CITATION.cff
+!/DEPLOY.md
+!/render.yaml
 !/LiftPact/
 !/analysis/
 !/results/

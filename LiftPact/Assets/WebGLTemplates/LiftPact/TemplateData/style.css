@@ -1,0 +1,47 @@
+/* LIFTPACT loading page: the hotel's palette (UITheme): midnight, brass, cream. Limelight and LiftPact Body are OFL fonts (see the OFL files). */
+@font-face { font-family: "Limelight"; src: url("Limelight-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "LiftPact Body"; src: url("LiftPactBody-Regular.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --midnight: #0f1119;
+  --panel: #171a24;
+  --brass: #dbb33f;
+  --brass-dim: #8f7330;
+  --cream: #ede3cc;
+  --muted: #b8ad94;
+}
+
+html, body { margin: 0; height: 100%; background: var(--midnight); color: var(--cream); overflow: hidden; }
+body { font-family: "LiftPact Body", "Josefin Sans", Georgia, serif; }
+
+#game { position: fixed; inset: 0; }
+#unity-canvas { width: 100%; height: 100%; display: block; background: var(--midnight); outline: none; }
+
+#loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #1d2130 0%, var(--midnight) 70%);
+}
+.frame {
+  width: min(560px, 86vw); padding: 36px 40px; text-align: center; background: var(--panel);
+  border: 2px solid var(--brass); outline: 1px solid var(--brass-dim); outline-offset: 6px;
+}
+h1 { font-family: "Limelight", Georgia, serif; font-weight: normal; letter-spacing: 0.18em; color: var(--brass); font-size: 52px; margin: 14px 0 6px; }
+.tagline { font-size: 18px; margin: 0 0 26px; color: var(--cream); }
+.rule { display: flex; align-items: center; gap: 12px; color: var(--brass); }
+.rule span { flex: 1; height: 1px; background: var(--brass-dim); }
+.rule i { font-style: normal; font-size: 12px; }
+.bar { height: 10px; border: 1px solid var(--brass); padding: 2px; margin: 0 0 10px; }
+#bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--brass-dim), var(--brass)); transition: width 0.2s; }
+#status { font-size: 15px; color: var(--muted); margin: 0 0 22px; min-height: 1.2em; }
+.note { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 18px 0 0; }
+.privacy { margin-top: 8px; }
+
+#warning { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); width: min(640px, 92vw); }
+#warning div { padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--brass); background: var(--panel); color: var(--cream); }
+#warning .error { border-color: #d4523f; }
+
+#fullscreen {
+  position: absolute; right: 14px; bottom: 14px; width: 38px; height: 38px; font-size: 20px; line-height: 1;
+  color: var(--brass); background: rgba(15, 17, 25, 0.75); border: 1px solid var(--brass); cursor: pointer;
+}
+#fullscreen:hover { background: var(--panel); }

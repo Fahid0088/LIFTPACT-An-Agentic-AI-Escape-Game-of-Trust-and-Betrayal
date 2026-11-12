@@ -166,3 +166,24 @@ def test_resume_cache_answers_a_rerun_without_paying_and_keeps_repeats_independe
     assert len(provider.calls) == 1, "the rerun must not call the model"
     other, _ = asyncio.run(execute(rt, job("round_r1_npc")))
     assert other.answer == "no" and len(provider.calls) == 2, "another repeat is an independent sample"
+
+
+def test_global_limit_sends_play_offline_but_never_experiments(settings):
+    from dataclasses import replace
+    from app.services.pipeline import Job, Runtime, execute
+    from app.schemas import ProbeAnswer
+
+    s = replace(settings, global_rate_limit_per_min=1)
+    provider = ScriptedProvider([parsed(ProbeAnswer(answer="yes", confidence=0.9))] * 3)
+    rt = Runtime(settings=s, provider=provider)
+
+    def job(session, kind="gameplay"):
+        return Job(endpoint="/v1/agent/probe", task="probe:PSA", system="sys", user="q " + session, output_model=ProbeAnswer, request=None,
+                   fallback=lambda: ProbeAnswer(answer="unknown", confidence=0.0), session_id=session, run_kind=kind)
+
+    _, first = asyncio.run(execute(rt, job("a")))
+    _, second = asyncio.run(execute(rt, job("b")))
+    assert not first.fallback and second.fallback and second.fallbackReason.startswith("busy")
+    assert not rt.global_limiter.has_room()
+    _, exp = asyncio.run(execute(rt, job("c", "experiment")))
+    assert not exp.fallback, "the shared limit protects public play, never an experiment"

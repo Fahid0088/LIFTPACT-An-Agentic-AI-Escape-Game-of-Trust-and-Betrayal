@@ -268,6 +268,8 @@ namespace LiftPact.Networking
     {
         public string status, provider, gameplayModel, strongModel, promptVersion, version;
         public bool killSwitch;
+        /// <summary>Kill switch on, today's gameplay budget spent, or the shared rate limit reached: play offline for now.</summary>
+        public bool degraded;
         /// <summary>A model on this PC (slow, one call at a time): LlmService switches to its slow-model settings.</summary>
         public bool local;
     }

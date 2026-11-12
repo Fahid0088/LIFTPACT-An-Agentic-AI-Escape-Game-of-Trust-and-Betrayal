@@ -17,6 +17,10 @@
   ],
   "steps": [
     {
+      "do": "waitSplit",
+      "seconds": 90
+    },
+    {
       "do": "pair",
       "a": "$a",
       "b": "$b"
@@ -26,7 +30,7 @@
       "to": "$b",
       "term": "GIVE",
       "item": "elevator_fuse",
-      "deadline": 120,
+      "deadline": 200,
       "retry": true,
       "as": "p1"
     },
@@ -35,13 +39,13 @@
       "to": "$a",
       "term": "GIVE",
       "item": "elevator_fuse",
-      "deadline": 120,
+      "deadline": 200,
       "retry": true,
       "as": "p2"
     },
     {
       "do": "wait",
-      "seconds": 20
+      "seconds": 10
     },
     {
       "do": "give",

@@ -93,6 +93,44 @@ namespace LiftPact.Networking
                 MaxQueueSeconds = config.maxQueueSeconds, CostCapUsd = exp != null ? config.experimentBudgetUsd : config.gameplayBudgetUsd,
             };
             Status = Enabled ? "checking the backend…" : "off (offline brain only)";
+            Wanted = Enabled;
+            if (exp == null && Application.platform == RuntimePlatform.WebGLPlayer && string.IsNullOrEmpty(BaseUrlOverride))
+            {
+                Enabled = false;          // until StreamingAssets/backend.json says where the backend is
+                Status = "reading backend.json…";
+                StartCoroutine(LoadWebSettings());
+            }
+        }
+
+        /// <summary>The player wants the AI (normal play with the backend on). False = offline by design, so no "quieter" notice.</summary>
+        public bool Wanted { get; private set; }
+        /// <summary>At least one health check has finished.</summary>
+        public bool Checked { get; private set; }
+        /// <summary>The AI should be on but isn't (offline, kill switch, budget spent, busy): the game says so in-world.</summary>
+        public bool Degraded => Wanted && Checked && !Available;
+
+        private System.Collections.IEnumerator LoadWebSettings()
+        {
+            var url = Application.streamingAssetsPath + "/" + WebBackendSettings.FileName;
+            using var request = UnityEngine.Networking.UnityWebRequest.Get(url);
+            yield return request.SendWebRequest();
+            WebBackendSettings settings = null;
+            if (request.result == UnityEngine.Networking.UnityWebRequest.Result.Success)
+            {
+                try { settings = JsonUtility.FromJson<WebBackendSettings>(request.downloadHandler.text); }
+                catch (Exception) { settings = null; }
+            }
+            if (settings != null && settings.enabled && !string.IsNullOrEmpty(settings.baseUrl))
+            {
+                BaseUrl = settings.baseUrl;
+                Enabled = true;
+                Status = "checking the backend…";
+            }
+            else
+            {
+                Wanted = false;
+                Status = "off (no backend configured: offline brain only)";
+            }
         }
 
         private void OnDestroy()
@@ -132,9 +170,11 @@ namespace LiftPact.Networking
             checking = false;
             if (!alive) return;
             LastHealth = r.value;
-            Healthy = r.ok && r.value != null && r.value.status == "ok" && !r.value.killSwitch;
+            Checked = true;
+            Healthy = r.ok && r.value != null && r.value.status == "ok" && !r.value.killSwitch && !r.value.degraded;
             Status = Healthy ? $"online · {r.value.provider} · {r.value.gameplayModel}" :
-                     r.ok && r.value != null && r.value.killSwitch ? "kill switch on (offline brain only)" : $"offline ({r.error}) — offline brain only";
+                     r.ok && r.value != null && r.value.killSwitch ? "kill switch on (offline brain only)" :
+                     r.ok && r.value != null && r.value.degraded ? "budget spent or busy (offline brain only)" : $"offline ({r.error}) — offline brain only";
             if (!Healthy) nextHealthCheck = Time.realtimeSinceStartup + config.healthRetrySeconds;
             else if (r.value.local)
             {
@@ -154,7 +194,8 @@ namespace LiftPact.Networking
             var round = RoundManager.Instance;
             return new LlmSession
             {
-                sessionId = $"{(round != null ? round.FilePrefix : "round")}_{agentId}",
+                // Experiments key their resume cache on the cell; normal play gets a random id per round, nothing else.
+                sessionId = exp != null ? $"{(round != null ? round.FilePrefix : "round")}_{agentId}" : $"{(round != null ? round.SessionId : "round")}_{agentId}",
                 runId = exp?.runId ?? "",
                 runKind = exp != null ? "experiment" : "gameplay",
                 modelTier = config.modelTier,
@@ -227,6 +268,14 @@ namespace LiftPact.Networking
             if (!alive) return;
             calls.Add(rec);
             RoundManager.Instance?.Logger.Log("llm_call", rec);
+            // Kill switch, today's budget spent, or the shared limit reached: play offline until a later health check says otherwise.
+            if (m != null && m.fallback && m.fallbackReason != null &&
+                (m.fallbackReason.StartsWith("kill_switch") || m.fallbackReason.StartsWith("daily_budget") || m.fallbackReason.StartsWith("busy")))
+            {
+                Healthy = false;
+                Status = $"{m.fallbackReason} (offline brain only)";
+                nextHealthCheck = Time.realtimeSinceStartup + 60f;
+            }
             // Connection refused / DNS: the backend went away. Stop calling until a health check succeeds.
             if (!res.ok && !res.cancelled && res.status == 0 && !res.timedOut) { Healthy = false; Status = $"offline ({res.error})"; nextHealthCheck = Time.realtimeSinceStartup + 2f; }
             try { onDone(res, rec); }

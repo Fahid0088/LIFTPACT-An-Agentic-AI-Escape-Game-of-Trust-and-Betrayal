@@ -38,6 +38,7 @@ class Runtime:
     metrics: Metrics = None
     logger: CallLogger = None
     resume: ResumeCache = None
+    global_limiter: RateLimiter = None
 
     def __post_init__(self):
         s = self.settings
@@ -47,6 +48,7 @@ class Runtime:
         self.metrics = self.metrics or Metrics()
         self.logger = self.logger or CallLogger(s.log_dir, s.log_prompts)
         self.resume = self.resume or ResumeCache(s.resume_cache_file)
+        self.global_limiter = self.global_limiter or RateLimiter(s.global_rate_limit_per_min)
 
 
 @dataclass
@@ -118,6 +120,8 @@ async def execute(rt: Runtime, job: Job) -> Tuple[BaseModel, CallMeta]:
     blocked = rt.budget.blocked(job.run_kind)
     if blocked is None and not rt.limiter.allow(job.session_id or "anonymous"):
         blocked = "rate_limited"
+    if blocked is None and job.run_kind != "experiment" and not rt.global_limiter.allow("global"):
+        blocked = "busy"
     if blocked is None and not model:
         blocked = "provider_not_configured"
 

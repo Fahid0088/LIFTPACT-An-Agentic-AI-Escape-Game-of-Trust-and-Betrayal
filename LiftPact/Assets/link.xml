@@ -1,0 +1,16 @@
+<!-- Managed stripping (Medium) on the Web build must keep what is only reached by JsonUtility (the backend contract, log
+     payloads, scenario files) or by reflection (ExperimentConfig.ApplyWeightOverrides reads GameTheoryConfig fields). -->
+<linker>
+  <assembly fullname="LiftPact.Runtime">
+    <namespace fullname="LiftPact.Networking" preserve="all"/>
+    <namespace fullname="LiftPact.Experiments" preserve="all"/>
+    <namespace fullname="LiftPact.Finale" preserve="all"/>
+    <type fullname="LiftPact.Agents.Decision.GameTheoryConfig" preserve="all"/>
+  </assembly>
+  <!-- Engine code stripping: something adds a MeshCollider at runtime, which the web build had stripped ("class 'MeshCollider'
+       doesn't exist"). Navigation is kept whole for the same reason. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+  <assembly fullname="UnityEngine.AIModule" preserve="all"/>
+</linker>

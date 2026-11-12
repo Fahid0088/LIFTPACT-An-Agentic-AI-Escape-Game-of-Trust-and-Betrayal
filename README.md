@@ -8,6 +8,8 @@ LIFTPACT is a first-person escape game built in Unity 6.3. You and five AI chara
 
 The project is also the research contribution of an Agentic AI semester project. **VOW (Verified Obligations & Witnesses)** turns promises made in conversation into commitments that the game engine checks itself. The study asks whether that stops a promise-breaker from exploiting the group over time.
 
+> **Play:** in a desktop browser on itch.io (link added once the page is public), or download the Windows build from the releases. No backend is needed: without one the characters still plan, remember, trust and vote, and the game tells you they are "quieter tonight".
+
 > **Status (November 2026):** The game is built, and so are the instruments for the evaluation. The code is frozen at tag [`eval-v1`](https://github.com/Fahid0088/LIFTPACT-An-Agentic-AI-Escape-Game-of-Trust-and-Betrayal/tree/eval-v1) for the confirmatory study. **No confirmatory results exist yet:** the study is run only after its pre-registration is submitted. The numbers below are from pilots and development runs, and are labelled as such.
 
 ---
@@ -246,7 +248,9 @@ All 50 cells, seeds 21–40 (1,000 rounds), High scarcity shown. 0 log cross-che
 | 11 | Author's 50 labels for judge agreement (κ); check of the extraction labels | ⏳ |
 | 11 | T3 human study | ⏳ needs ethics approval |
 | 10 | Three-person usability test (SUS) and its top-3 fixes; a full round played by a person; tag `mvp` | ⏳ |
-| 12 | Web build, release with data, Zenodo DOI, code licence | ⏳ |
+| 12 | Web build (Brotli, 19 MB to download), art-deco loading page, Web quality level, hosted-backend blueprint, offline fallback with an in-world notice, MIT licence, citation file | ✅ built; hosting and upload are your steps (`DEPLOY.md`) |
+| 12 | Public itch.io page, live backend on Render, real-browser performance pass, smoke test on the public URL | ⏳ |
+| 12 | `v1.0` release with builds, Zenodo DOI | ⏳ after the Phase 11 study |
 | 13 | Paper | ⏳ |
 
 **Known limits:**
@@ -278,6 +282,14 @@ cp .env.example .env
 Set `LLM_PROVIDER` in `.env` (`mock`, `ollama`, `anthropic`, `openai`, or an OpenAI-compatible service). API keys go only in `.env`, which git ignores; the Unity client never holds a key. See [`backend/README.md`](backend/README.md).
 
 **Tests:** run the EditMode and PlayMode suites in Unity's Test Runner, and `.venv/Scripts/python -m pytest -q` in `backend/`.
+
+## Building for the web and hosting
+
+**LiftPact ▸ Build Web (WebGL)** writes `LiftPact/Builds/Web` (IL2CPP, Brotli with decompression fallback, data caching, LTO, the art-deco loading page). The backend address is read at start from `StreamingAssets/backend.json`, so it can be changed in the uploaded files without rebuilding; the build holds no key. [`DEPLOY.md`](DEPLOY.md) has the exact steps for the Render backend (`render.yaml`), the itch.io page and the smoke checklist.
+
+Browsers: desktop Chrome or Edge recommended (Firefox should work; not yet checked). Mouse and keyboard required.
+
+**Privacy:** no accounts and no tracking. Each round gets a random session id. When the backend is on, what a player types to the characters goes to the configured AI provider; the backend never logs it.
 
 ## Reproducing the experiments
 
@@ -314,7 +326,9 @@ results/                     pilot data and reports, DEVIATIONS.md, README.md
 
 Every third-party asset (characters, animations, furniture, particles, audio, fonts) is listed with its author, source and licence in [`LiftPact/Assets/ThirdParty/LICENSES.md`](LiftPact/Assets/ThirdParty/LICENSES.md). Raw Mixamo files are never committed. The body font is a renamed static instance of Josefin Sans, because the Open Font License reserves the original name for unmodified versions.
 
-**Licence for this repository:** not chosen yet. Until one is added (planned for the release), all rights are reserved.
+**Licence:** our code is under the [MIT licence](LICENSE). Third-party assets keep their own licences (CC0 and OFL), listed in `LICENSES.md`.
+
+**Citing:** see [`CITATION.cff`](CITATION.cff). A Zenodo DOI will be added with the `v1.0` release.
 
 ---
 

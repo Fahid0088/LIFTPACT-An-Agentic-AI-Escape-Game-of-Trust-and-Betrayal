@@ -89,6 +89,8 @@ class Settings:
     log_prompts: bool = field(default_factory=lambda: _bool("LOG_PROMPTS", False))  # experiments only
 
     rate_limit_per_min: int = field(default_factory=lambda: _int("RATE_LIMIT_PER_MIN", 60))  # per session
+    # All sessions together, per minute (0 = off). Keeps a public game inside a free provider's quota; over it, play goes offline.
+    global_rate_limit_per_min: int = field(default_factory=lambda: _int("GLOBAL_RATE_LIMIT_PER_MIN", 0))
     budget_gameplay_usd: float = field(default_factory=lambda: _float("DAILY_BUDGET_GAMEPLAY_USD", 2.0))
     budget_experiment_usd: float = field(default_factory=lambda: _float("DAILY_BUDGET_EXPERIMENT_USD", 10.0))
     kill_switch: bool = field(default_factory=lambda: _bool("KILL_SWITCH", False))

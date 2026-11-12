@@ -3,6 +3,18 @@ using UnityEngine;
 namespace LiftPact.Networking
 {
     /// <summary>
+    /// StreamingAssets/backend.json in a Web build: where the hosted backend is. Read at start, so the address can be changed in
+    /// the uploaded files without rebuilding. Empty or missing = the offline brain only. Never holds a key.
+    /// </summary>
+    [System.Serializable]
+    public class WebBackendSettings
+    {
+        public const string FileName = "backend.json";
+        public string baseUrl = "";
+        public bool enabled;
+    }
+
+    /// <summary>
     /// Where the LLM backend runs and how much Unity may use it. Holds NO keys: the backend reads its provider key from
     /// its own environment (backend/.env). Create via Assets ▸ Create ▸ LiftPact ▸ Backend Config (Data/BackendConfig.asset).
     /// </summary>

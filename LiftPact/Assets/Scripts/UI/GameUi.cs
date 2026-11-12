@@ -198,6 +198,8 @@ namespace LiftPact.UI
         private void Update()
         {
             if (Round == null || GameFlow.InFrontEnd) return;
+            PauseOnLostLock();
+            AnnounceAiState();
             HandleKeys();
             FeedHud();
             if (Time.unscaledTime >= nextLook)
@@ -209,6 +211,30 @@ namespace LiftPact.UI
             }
             StampVerdicts();
             RedrawBoard();
+        }
+
+        private bool hadLock;
+
+        /// <summary>A browser releases the pointer lock on Esc without telling the game a key was pressed: treat that as "pause".</summary>
+        private void PauseOnLostLock()
+        {
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            if (hadLock && !locked && FirstPersonController.WantsLock && !Paused && current == null && overlay == null && !DialogueController.IsOpen &&
+                !FinaleHoldsCursor && Stage != FinaleStage.Results)
+                SetPaused(true);
+            hadLock = locked;
+        }
+
+        public const string QuietNotice = "The strangers are quieter tonight. (The AI service is resting: they think for themselves.)";
+        public const string BackNotice = "The strangers have found their voices again.";
+        private bool announcedQuiet;
+
+        private void AnnounceAiState()
+        {
+            var llm = LiftPact.Networking.LlmService.Instance;
+            if (llm == null || Experiment.IsActive) return;
+            if (llm.Degraded && !announcedQuiet) { announcedQuiet = true; Hud.Notify(QuietNotice); }
+            else if (!llm.Degraded && announcedQuiet && llm.Available) { announcedQuiet = false; Hud.Notify(BackNotice); }
         }
 
         private void HandleKeys()

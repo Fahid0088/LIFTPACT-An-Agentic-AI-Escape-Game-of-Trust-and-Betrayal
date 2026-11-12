@@ -74,8 +74,12 @@ namespace LiftPact.Player
             if (cameraPivot != null) cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
 
+        /// <summary>The game asked for the pointer lock and hasn't released it: losing it now came from outside (a browser's Esc, alt-tab).</summary>
+        public static bool WantsLock { get; private set; }
+
         public static void SetCursorLocked(bool locked)
         {
+            WantsLock = locked;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }

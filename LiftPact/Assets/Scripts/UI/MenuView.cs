@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,11 +12,19 @@ namespace LiftPact.UI
     public class MenuView : ScreenView
     {
         public const string Tagline = "Five strangers. Three seats. Every promise matters.";
-        public const string PrivacyNote = "Your typed messages are sent to an AI service, so don't type anything private.";
+        public const string PrivacyNote = "No account, no tracking: each round gets a random id. What you type to the characters may go to an AI service, so don't type anything private.";
 
         public Button play, mode, settings, howTo, credits, research, condition, quit;
         public TMP_InputField seedInput;
-        public TextMeshProUGUI researchNote;
+        public TextMeshProUGUI researchNote, privacy;
+
+        /// <summary>The note is set from the constant at start, so a prefab built before the wording changed still shows the current one.</summary>
+        private void Awake()
+        {
+            if (privacy == null)
+                privacy = GetComponentsInChildren<TextMeshProUGUI>(true).FirstOrDefault(t => t.text.StartsWith("Your typed messages") || t.text.StartsWith("No account"));
+            if (privacy != null) privacy.text = PrivacyNote;
+        }
 
         public static MenuView Build(UITheme t)
         {
@@ -63,8 +72,8 @@ namespace LiftPact.UI
 
             var spacer = UiKit.Rect("Spacer", column);
             spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            var privacy = UiKit.Text(column, PrivacyNote, t.bodyFont, t.smallSize, t.cream, t);
-            privacy.alignment = TextAlignmentOptions.Center;
+            v.privacy = UiKit.Text(column, PrivacyNote, t.bodyFont, t.smallSize, t.cream, t);
+            v.privacy.alignment = TextAlignmentOptions.Center;
             return v;
         }
 

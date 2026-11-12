@@ -1,0 +1,30 @@
+# Render Blueprint for the LIFTPACT LLM backend (Render dashboard ▸ New ▸ Blueprint ▸ this repository). Steps: DEPLOY.md.
+# Keys are never in this file: the ones marked "sync: false" are typed into Render's dashboard once.
+services:
+  - type: web
+    name: liftpact-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq                     # a free hosted tier through the OpenAI-compatible provider
+      - key: GROQ_API_KEY
+        sync: false                     # typed into the dashboard; never committed
+      - key: COMPAT_GAMEPLAY_MODEL
+        sync: false                     # a model id from the provider's current model list
+      - key: CORS_ORIGINS
+        value: https://html-classic.itch.zone,https://html.itch.zone
+      - key: RATE_LIMIT_PER_MIN         # one round's calls, per minute
+        value: "20"
+      - key: GLOBAL_RATE_LIMIT_PER_MIN  # all players together; keep it under the provider's free limit
+        value: "25"
+      - key: DAILY_BUDGET_GAMEPLAY_USD
+        value: "1"
+      - key: KILL_SWITCH                # "true" sends every player to the offline brain
+        value: "false"
+      - key: LOG_PROMPTS                # never log what players type
+        value: "false"

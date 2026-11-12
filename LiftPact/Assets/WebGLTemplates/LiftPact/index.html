@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{{ PRODUCT_NAME }}}: Five strangers. Three seats.</title>
+    <meta name="description" content="An agentic-AI escape game of trust and betrayal. Five AI strangers, three seats in the lift, and every promise matters.">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="game">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <div class="frame">
+          <div class="rule"><span></span><i>&#9670;</i><span></span></div>
+          <h1>LIFTPACT</h1>
+          <p class="tagline">Five AI strangers. Three escape seats. Every promise matters.</p>
+          <div class="bar"><div id="bar-fill"></div></div>
+          <p id="status">Opening the hotel&hellip;</p>
+          <div class="rule"><span></span><i>&#9670;</i><span></span></div>
+          <p class="note">Best on a desktop computer in Chrome or Edge. Mouse and keyboard needed.</p>
+          <p class="note privacy">No account, no tracking. Each round gets a random id. If the AI service is on, what you type to the characters is sent to it, so don't type anything private.</p>
+        </div>
+      </div>
+      <div id="warning"></div>
+      <button id="fullscreen" title="Full screen">&#x26F6;</button>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var buildUrl = "Build";
+
+      function showBanner(msg, type) {
+        var box = document.querySelector("#warning");
+        var div = document.createElement("div");
+        div.className = type === "error" ? "error" : "warn";
+        div.textContent = msg;
+        box.appendChild(div);
+        if (type !== "error") setTimeout(function () { box.removeChild(div); }, 6000);
+      }
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        showBanner("LIFTPACT needs a desktop browser with a mouse and keyboard.", "warning");
+      }
+
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          document.querySelector("#bar-fill").style.width = (100 * progress) + "%";
+          document.querySelector("#status").textContent = progress < 0.9 ? "Opening the hotel… " + Math.round(100 * progress) + " %" : "The lights flicker on…";
+        }).then(function (instance) {
+          document.querySelector("#loading").style.display = "none";
+          window.liftpact = instance;   // for checks in the browser console
+          document.querySelector("#fullscreen").onclick = function () { instance.SetFullscreen(1); };
+          canvas.focus();
+        }).catch(function (message) {
+          document.querySelector("#status").textContent = "The hotel didn't open: " + message;
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

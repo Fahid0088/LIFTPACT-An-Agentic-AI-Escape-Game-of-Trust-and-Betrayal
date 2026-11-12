@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEngine;
 using LiftPact.Agents;
@@ -52,6 +53,8 @@ namespace LiftPact.Core
         public ScenarioRecord Scenario { get; private set; }
         /// <summary>File-name prefix for this round's side files (setup, memory exports).</summary>
         public string FilePrefix { get; private set; }
+        /// <summary>Anonymous id for this round's backend calls: random, not derived from the seed, never tied to a person.</summary>
+        public string SessionId { get; } = Guid.NewGuid().ToString("N").Substring(0, 16);
 
         /// <summary>Seconds until the floor seals (normal play), from RoundConfig.</summary>
         public float RoundSeconds => RoundSecondsOverride ?? (Experiment != null ? Experiment.roundSeconds : config != null ? config.roundSeconds : 720f);

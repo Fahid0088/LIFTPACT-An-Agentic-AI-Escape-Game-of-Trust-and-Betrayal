@@ -52,6 +52,8 @@ class RateLimiter:
         self._lock = threading.Lock()
 
     def allow(self, session_id: str, now: Optional[float] = None) -> bool:
+        if self.per_minute <= 0:
+            return True
         now = time.monotonic() if now is None else now
         with self._lock:
             q = self._calls[session_id]
@@ -61,6 +63,15 @@ class RateLimiter:
                 return False
             q.append(now)
             return True
+
+    def has_room(self, session_id: str = "global", now: Optional[float] = None) -> bool:
+        """Would one more call be allowed? (No call is counted.)"""
+        if self.per_minute <= 0:
+            return True
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            q = self._calls[session_id]
+            return sum(1 for t in q if now - t <= 60.0) < self.per_minute
 
 
 class ResumeCache:

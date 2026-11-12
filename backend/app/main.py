@@ -66,6 +66,7 @@ def create_app(settings: Optional[Settings] = None, provider: Optional[Provider]
         return {"status": "ok", "provider": r.provider.name, "gameplayModel": r.settings.model_for("gameplay"),
                 "strongModel": r.settings.model_for("strong"), "promptVersion": PROMPT_VERSION,
                 "killSwitch": r.settings.kill_switch, "version": __version__,
+                "degraded": r.settings.kill_switch or r.budget.blocked("gameplay") is not None or not r.global_limiter.has_room(),
                 "local": r.provider.name == "ollama"}  # Unity: slow-model settings (one call at a time, longer timeout)
 
     @app.get("/metrics")
